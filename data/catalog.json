@@ -1,0 +1,675 @@
+{
+  "source": "sample",
+  "syncedAt": "2026-12-05T17:52:54.697Z",
+  "currency": "USD",
+  "products": [
+    {
+      "id": 1000,
+      "handle": "apex-racing-jacket",
+      "title": "Apex Racing Jacket",
+      "vendor": "Checkered Customs",
+      "type": "Outerwear",
+      "tags": [],
+      "sample": true,
+      "descriptionHtml": "<p>Placeholder description for <strong>Apex Racing Jacket</strong>. This sample product is replaced automatically when the real catalog is synced from Shopify.</p>",
+      "images": [
+        {
+          "src": "/samples/apex-racing-jacket-0.svg",
+          "alt": "Apex Racing Jacket"
+        },
+        {
+          "src": "/samples/apex-racing-jacket-1.svg",
+          "alt": "Apex Racing Jacket"
+        }
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": 9000000,
+          "title": "S",
+          "price": 189,
+          "compareAtPrice": 229,
+          "available": true,
+          "options": [
+            "S"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000001,
+          "title": "M",
+          "price": 189,
+          "compareAtPrice": 229,
+          "available": true,
+          "options": [
+            "M"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000002,
+          "title": "L",
+          "price": 189,
+          "compareAtPrice": 229,
+          "available": true,
+          "options": [
+            "L"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000003,
+          "title": "XL",
+          "price": 189,
+          "compareAtPrice": 229,
+          "available": true,
+          "options": [
+            "XL"
+          ],
+          "image": null
+        }
+      ],
+      "price": 189,
+      "compareAtPrice": 229,
+      "available": true
+    },
+    {
+      "id": 1001,
+      "handle": "pit-lane-hoodie",
+      "title": "Pit Lane Hoodie",
+      "vendor": "Checkered Customs",
+      "type": "Outerwear",
+      "tags": [],
+      "sample": true,
+      "descriptionHtml": "<p>Placeholder description for <strong>Pit Lane Hoodie</strong>. This sample product is replaced automatically when the real catalog is synced from Shopify.</p>",
+      "images": [
+        {
+          "src": "/samples/pit-lane-hoodie-0.svg",
+          "alt": "Pit Lane Hoodie"
+        },
+        {
+          "src": "/samples/pit-lane-hoodie-1.svg",
+          "alt": "Pit Lane Hoodie"
+        }
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": 9000010,
+          "title": "S",
+          "price": 96,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "S"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000011,
+          "title": "M",
+          "price": 96,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "M"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000012,
+          "title": "L",
+          "price": 96,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "L"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000013,
+          "title": "XL",
+          "price": 96,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "XL"
+          ],
+          "image": null
+        }
+      ],
+      "price": 96,
+      "compareAtPrice": null,
+      "available": true
+    },
+    {
+      "id": 1002,
+      "handle": "grid-start-tee",
+      "title": "Grid Start Tee",
+      "vendor": "Checkered Customs",
+      "type": "Tees",
+      "tags": [],
+      "sample": true,
+      "descriptionHtml": "<p>Placeholder description for <strong>Grid Start Tee</strong>. This sample product is replaced automatically when the real catalog is synced from Shopify.</p>",
+      "images": [
+        {
+          "src": "/samples/grid-start-tee-0.svg",
+          "alt": "Grid Start Tee"
+        },
+        {
+          "src": "/samples/grid-start-tee-1.svg",
+          "alt": "Grid Start Tee"
+        }
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": 9000020,
+          "title": "S",
+          "price": 38,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "S"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000021,
+          "title": "M",
+          "price": 38,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "M"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000022,
+          "title": "L",
+          "price": 38,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "L"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000023,
+          "title": "XL",
+          "price": 38,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "XL"
+          ],
+          "image": null
+        }
+      ],
+      "price": 38,
+      "compareAtPrice": null,
+      "available": true
+    },
+    {
+      "id": 1003,
+      "handle": "checkered-flag-tee",
+      "title": "Checkered Flag Tee",
+      "vendor": "Checkered Customs",
+      "type": "Tees",
+      "tags": [],
+      "sample": true,
+      "descriptionHtml": "<p>Placeholder description for <strong>Checkered Flag Tee</strong>. This sample product is replaced automatically when the real catalog is synced from Shopify.</p>",
+      "images": [
+        {
+          "src": "/samples/checkered-flag-tee-0.svg",
+          "alt": "Checkered Flag Tee"
+        },
+        {
+          "src": "/samples/checkered-flag-tee-1.svg",
+          "alt": "Checkered Flag Tee"
+        }
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": 9000030,
+          "title": "S",
+          "price": 42,
+          "compareAtPrice": 52,
+          "available": true,
+          "options": [
+            "S"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000031,
+          "title": "M",
+          "price": 42,
+          "compareAtPrice": 52,
+          "available": true,
+          "options": [
+            "M"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000032,
+          "title": "L",
+          "price": 42,
+          "compareAtPrice": 52,
+          "available": false,
+          "options": [
+            "L"
+          ],
+          "image": null
+        }
+      ],
+      "price": 42,
+      "compareAtPrice": 52,
+      "available": true
+    },
+    {
+      "id": 1004,
+      "handle": "podium-cap",
+      "title": "Podium Cap",
+      "vendor": "Checkered Customs",
+      "type": "Accessories",
+      "tags": [],
+      "sample": true,
+      "descriptionHtml": "<p>Placeholder description for <strong>Podium Cap</strong>. This sample product is replaced automatically when the real catalog is synced from Shopify.</p>",
+      "images": [
+        {
+          "src": "/samples/podium-cap-0.svg",
+          "alt": "Podium Cap"
+        },
+        {
+          "src": "/samples/podium-cap-1.svg",
+          "alt": "Podium Cap"
+        }
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "One size"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": 9000040,
+          "title": "One size",
+          "price": 34,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "One size"
+          ],
+          "image": null
+        }
+      ],
+      "price": 34,
+      "compareAtPrice": null,
+      "available": true
+    },
+    {
+      "id": 1005,
+      "handle": "slipstream-sneaker",
+      "title": "Slipstream Sneaker",
+      "vendor": "Checkered Customs",
+      "type": "Footwear",
+      "tags": [],
+      "sample": true,
+      "descriptionHtml": "<p>Placeholder description for <strong>Slipstream Sneaker</strong>. This sample product is replaced automatically when the real catalog is synced from Shopify.</p>",
+      "images": [
+        {
+          "src": "/samples/slipstream-sneaker-0.svg",
+          "alt": "Slipstream Sneaker"
+        },
+        {
+          "src": "/samples/slipstream-sneaker-1.svg",
+          "alt": "Slipstream Sneaker"
+        }
+      ],
+      "options": [
+        {
+          "name": "Size (US)",
+          "values": [
+            "8",
+            "9",
+            "10",
+            "11"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": 9000050,
+          "title": "8",
+          "price": 145,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "8"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000051,
+          "title": "9",
+          "price": 145,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "9"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000052,
+          "title": "10",
+          "price": 145,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "10"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000053,
+          "title": "11",
+          "price": 145,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "11"
+          ],
+          "image": null
+        }
+      ],
+      "price": 145,
+      "compareAtPrice": null,
+      "available": true
+    },
+    {
+      "id": 1006,
+      "handle": "chicane-duffel",
+      "title": "Chicane Duffel",
+      "vendor": "Checkered Customs",
+      "type": "Accessories",
+      "tags": [],
+      "sample": true,
+      "descriptionHtml": "<p>Placeholder description for <strong>Chicane Duffel</strong>. This sample product is replaced automatically when the real catalog is synced from Shopify.</p>",
+      "images": [
+        {
+          "src": "/samples/chicane-duffel-0.svg",
+          "alt": "Chicane Duffel"
+        },
+        {
+          "src": "/samples/chicane-duffel-1.svg",
+          "alt": "Chicane Duffel"
+        }
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "One size"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": 9000060,
+          "title": "One size",
+          "price": 120,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "One size"
+          ],
+          "image": null
+        }
+      ],
+      "price": 120,
+      "compareAtPrice": null,
+      "available": true
+    },
+    {
+      "id": 1007,
+      "handle": "burnout-track-pants",
+      "title": "Burnout Track Pants",
+      "vendor": "Checkered Customs",
+      "type": "Bottoms",
+      "tags": [],
+      "sample": true,
+      "descriptionHtml": "<p>Placeholder description for <strong>Burnout Track Pants</strong>. This sample product is replaced automatically when the real catalog is synced from Shopify.</p>",
+      "images": [
+        {
+          "src": "/samples/burnout-track-pants-0.svg",
+          "alt": "Burnout Track Pants"
+        },
+        {
+          "src": "/samples/burnout-track-pants-1.svg",
+          "alt": "Burnout Track Pants"
+        }
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": 9000070,
+          "title": "S",
+          "price": 78,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "S"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000071,
+          "title": "M",
+          "price": 78,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "M"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000072,
+          "title": "L",
+          "price": 78,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "L"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000073,
+          "title": "XL",
+          "price": 78,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "XL"
+          ],
+          "image": null
+        }
+      ],
+      "price": 78,
+      "compareAtPrice": null,
+      "available": true
+    },
+    {
+      "id": 1008,
+      "handle": "paddock-keychain",
+      "title": "Paddock Keychain",
+      "vendor": "Checkered Customs",
+      "type": "Accessories",
+      "tags": [],
+      "sample": true,
+      "descriptionHtml": "<p>Placeholder description for <strong>Paddock Keychain</strong>. This sample product is replaced automatically when the real catalog is synced from Shopify.</p>",
+      "images": [
+        {
+          "src": "/samples/paddock-keychain-0.svg",
+          "alt": "Paddock Keychain"
+        },
+        {
+          "src": "/samples/paddock-keychain-1.svg",
+          "alt": "Paddock Keychain"
+        }
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "One size"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": 9000080,
+          "title": "One size",
+          "price": 14,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "One size"
+          ],
+          "image": null
+        }
+      ],
+      "price": 14,
+      "compareAtPrice": null,
+      "available": true
+    },
+    {
+      "id": 1009,
+      "handle": "night-race-bomber",
+      "title": "Night Race Bomber",
+      "vendor": "Checkered Customs",
+      "type": "Outerwear",
+      "tags": [],
+      "sample": true,
+      "descriptionHtml": "<p>Placeholder description for <strong>Night Race Bomber</strong>. This sample product is replaced automatically when the real catalog is synced from Shopify.</p>",
+      "images": [
+        {
+          "src": "/samples/night-race-bomber-0.svg",
+          "alt": "Night Race Bomber"
+        },
+        {
+          "src": "/samples/night-race-bomber-1.svg",
+          "alt": "Night Race Bomber"
+        }
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": 9000090,
+          "title": "M",
+          "price": 210,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "M"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000091,
+          "title": "L",
+          "price": 210,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "L"
+          ],
+          "image": null
+        },
+        {
+          "id": 9000092,
+          "title": "XL",
+          "price": 210,
+          "compareAtPrice": null,
+          "available": true,
+          "options": [
+            "XL"
+          ],
+          "image": null
+        }
+      ],
+      "price": 210,
+      "compareAtPrice": null,
+      "available": true
+    }
+  ]
+}
