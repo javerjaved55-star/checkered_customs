@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ViewTransition, useEffect, useMemo, useRef, useState } from "react";
 import { useCart, checkoutLink } from "./CartProvider";
+import PaintSwap, { type Splash } from "./PaintSwap";
 import { Dot } from "./Swatches";
 import { gsap, reducedMotion } from "@/lib/gsap";
 import { img } from "@/lib/img";
@@ -22,6 +23,7 @@ export default function ProductView({ p }: { p: ProductDetail }) {
   const [notes, setNotes] = useState("");
   const [shot, setShot] = useState<string | null>(null);
   const [showBar, setShowBar] = useState(false);
+  const [splash, setSplash] = useState<Splash | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const buyRef = useRef<HTMLDivElement>(null);
 
@@ -39,9 +41,18 @@ export default function ProductView({ p }: { p: ProductDetail }) {
     return () => io.disconnect();
   }, []);
 
-  const pick = (oi: number, val: string) => {
+  const pick = (oi: number, val: string, e?: React.MouseEvent) => {
     setSel((s) => s.map((x, i) => (i === oi ? val : x)));
-    if (oi === ci) setShot(null);
+    if (oi === ci) {
+      setShot(null);
+      // Start the ink from the side of the photo nearest the swatch that was clicked.
+      const r = stage.current?.getBoundingClientRect();
+      if (r && e) {
+        const x = Math.min(110, Math.max(-10, ((e.clientX - r.left) / r.width) * 100));
+        const y = Math.min(110, Math.max(-10, ((e.clientY - r.top) / r.height) * 100));
+        setSplash({ hex: p.swatches.find((s) => s.name === val)?.hex ?? "#888", x, y });
+      }
+    }
   };
 
   const tilt = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -73,9 +84,13 @@ export default function ProductView({ p }: { p: ProductDetail }) {
           <div className="[perspective:1400px]" onPointerMove={tilt} onPointerLeave={untilt}>
             <ViewTransition name={`product-${p.handle}`} share="morph" default="none">
             <div ref={stage} className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-paper shadow-[0_50px_100px_-40px_rgba(0,0,0,.9)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img key={main ?? "none"} src={img(main, 1200)} alt={color ? `${p.title} in ${color.name}` : p.title} className="fade-in h-full w-full object-cover object-top" />
-              {color && <span className="absolute bottom-4 left-4 rounded-full bg-ink/85 px-3 py-1.5 text-xs text-white">{color.name}</span>}
+              <PaintSwap src={img(main, 1200)} splash={shot ? null : splash} alt={color ? `${p.title} in ${color.name}` : p.title} className="absolute inset-0" imgClassName="object-cover object-top" />
+              {color && (
+                <span key={color.name} className="color-tag absolute bottom-4 left-4 z-10 flex items-center gap-2 rounded-full bg-ink/85 py-1.5 pl-1.5 pr-3 text-xs text-white">
+                  <span className="h-5 w-5 rounded-full ring-1 ring-white/40" style={{ background: color.hex }} />
+                  {color.name}
+                </span>
+              )}
             </div>
             </ViewTransition>
           </div>
@@ -112,10 +127,10 @@ export default function ProductView({ p }: { p: ProductDetail }) {
                     title={s.name}
                     aria-label={s.name}
                     aria-pressed={sel[ci] === s.name}
-                    onClick={() => pick(ci, s.name)}
-                    className={`grid h-9 w-9 place-items-center rounded-full ${isAvail(ci, s.name) ? "" : "opacity-30"}`}
+                    onClick={(e) => pick(ci, s.name, e)}
+                    className={`grid h-9 w-9 place-items-center rounded-full transition-transform hover:scale-110 ${isAvail(ci, s.name) ? "" : "opacity-30"}`}
                   >
-                    <Dot s={s} size={26} active={sel[ci] === s.name} />
+                    <span key={sel[ci] === s.name ? "on" : "off"} className={sel[ci] === s.name ? "swatch-pop" : ""}><Dot s={s} size={26} active={sel[ci] === s.name} /></span>
                   </button>
                 ))}
               </div>

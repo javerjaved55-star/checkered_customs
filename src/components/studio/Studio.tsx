@@ -13,6 +13,7 @@ import {
   STITCH_OPTIONS, areaBox, decoLabel, defaultPrintSize, designItems, kindOf, newDesignId, quote,
   type Area, type FeeVariants, type Method, type SizeLine, type UsedLoc, type View,
 } from "@/lib/studio";
+import PaintSwap, { type Splash } from "../PaintSwap";
 import { fileTile, loadImage, removeBackground, renderMockup, renderText, thumbnail } from "./art";
 
 type Layer = {
@@ -67,6 +68,7 @@ export default function Studio({ p, fees, fonts }: { p: StudioProduct; fees: Fee
   const [party, setParty] = useState(0);
   const [uploadsOn, setUploadsOn] = useState<boolean | null>(null);
   const [photoAr, setPhotoAr] = useState(1);
+  const [splash, setSplash] = useState<Splash | null>(null);
   const [history, setHistory] = useState<Record<string, Loc>[]>([]);
   const [future, setFuture] = useState<Record<string, Loc>[]>([]);
 
@@ -405,15 +407,14 @@ export default function Studio({ p, fees, fonts }: { p: StudioProduct; fees: Fee
             <ViewTransition name={`product-${p.handle}`} share="morph" default="none">
               <div ref={stageRef} className="relative select-none" style={{ aspectRatio: photoAr }}>
                 {photo && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={photo.src}
+                  <PaintSwap
                     src={img(photo.src, 1000)}
+                    splash={splash}
+                    mirror={photo.mirror}
                     alt={`${p.title} in ${color}, ${VIEW_LABEL[curView]}`}
-                    onLoad={(e) => setPhotoAr(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight || 1)}
-                    className="fade-in pointer-events-none h-full w-full rounded-2xl object-contain"
-                    style={{ transform: photo.mirror ? "scaleX(-1)" : undefined }}
-                    draggable={false}
+                    onLoad={(im) => setPhotoAr(im.naturalWidth / im.naturalHeight || 1)}
+                    className="pointer-events-none absolute inset-0 rounded-2xl"
+                    imgClassName="object-contain"
                   />
                 )}
 
@@ -490,7 +491,7 @@ export default function Studio({ p, fees, fonts }: { p: StudioProduct; fees: Fee
           {/* view switcher + tools */}
           <div className="relative flex flex-wrap items-center justify-center gap-2 px-4 pb-4 lg:absolute lg:inset-x-0 lg:bottom-4 lg:pb-0">
             {views.map((v) => (
-              <button key={v} onClick={() => { setView(v); setSel(null); }} className={`chip !py-2 ${curView === v ? "chip-on" : "bg-ink/70 backdrop-blur"}`}>
+              <button key={v} onClick={() => { setSplash(null); setView(v); setSel(null); }} className={`chip !py-2 ${curView === v ? "chip-on" : "bg-ink/70 backdrop-blur"}`}>
                 {VIEW_LABEL[v]}
                 {p.areas.some((a) => a.view === v && locs[a.id]?.layers.length) && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-accent align-middle" />}
               </button>
@@ -627,11 +628,26 @@ export default function Studio({ p, fees, fonts }: { p: StudioProduct; fees: Fee
 
         {/* 3. colour */}
         <section className="panel">
-          <h2 className="panel-h"><span className="num">3</span> Colour <span className="ml-auto text-sm font-normal normal-case tracking-normal text-white/60">{color}</span></h2>
+          <h2 className="panel-h"><span className="num">3</span> Colour <span key={color} className="color-tag ml-auto flex items-center gap-2 text-sm font-normal normal-case tracking-normal text-white/70"><span className="h-4 w-4 rounded-full ring-1 ring-white/30" style={{ background: p.colors.find((c) => c.name === color)?.hex }} />{color}</span></h2>
           <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto pr-1">
             {p.colors.map((c) => (
-              <button key={c.name} title={c.name} aria-label={c.name} aria-pressed={color === c.name} onClick={() => setColor(c.name)} className="grid h-9 w-9 place-items-center rounded-full">
-                <Dot s={c} size={26} active={color === c.name} />
+              <button
+                key={c.name}
+                title={c.name}
+                aria-label={c.name}
+                aria-pressed={color === c.name}
+                onClick={(e) => {
+                  const r = stageRef.current?.getBoundingClientRect();
+                  if (r) {
+                    const x = Math.min(110, Math.max(-10, ((e.clientX - r.left) / r.width) * 100));
+                    const y = Math.min(110, Math.max(-10, ((e.clientY - r.top) / r.height) * 100));
+                    setSplash({ hex: c.hex, x, y });
+                  }
+                  setColor(c.name);
+                }}
+                className="grid h-9 w-9 place-items-center rounded-full transition-transform hover:scale-110"
+              >
+                <span key={color === c.name ? "on" : "off"} className={color === c.name ? "swatch-pop" : ""}><Dot s={c} size={26} active={color === c.name} /></span>
               </button>
             ))}
           </div>

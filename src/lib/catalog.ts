@@ -32,10 +32,17 @@ export function colorHex(name: string) {
 
 const colorIndex = (p: Product) => p.options.findIndex((o) => /colou?r/i.test(o.name));
 
+// Shopify's storefront feeds stop at 250 variants per product, so a few big products list
+// colours that have no orderable variant here. Offer only colours that can be ordered.
+const sellableColors = (p: Product, ci: number) => {
+  const has = new Set(p.variants.map((v) => v.options[ci]));
+  return p.options[ci].values.filter((c) => has.has(c));
+};
+
 export function swatchesOf(p: Product): Swatch[] {
   const ci = colorIndex(p);
   if (ci < 0) return [];
-  return p.options[ci].values.map((name) => ({
+  return sellableColors(p, ci).map((name) => ({
     name,
     hex: colorHex(name),
     image: p.variants.find((v) => v.options[ci] === name && v.image)?.image ?? null,
@@ -131,7 +138,7 @@ export const studioProducts = products.filter((p) => kindOf(p) === "apparel");
 export function toStudio(p: Product): StudioProduct {
   const ci = colorIndex(p);
   const si = p.options.findIndex((o) => /size/i.test(o.name));
-  const colors = ci > -1 ? p.options[ci].values : ["Default"];
+  const colors = ci > -1 ? sellableColors(p, ci) : ["Default"];
   const views: StudioProduct["views"] = {};
   for (const c of colors) {
     const labelled = p.views?.[c];

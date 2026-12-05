@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import CartDrawer from "@/components/CartDrawer";
 import { store } from "@/lib/config";
 import ScrollReset from "@/components/ScrollReset";
+import { Intro, NavLoader, introScript } from "@/components/Loader";
 
 const display = Anton({ weight: "400", subsets: ["latin"], variable: "--font-display" });
 const sans = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -22,8 +23,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} antialiased`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+      </head>
       <body className="bg-ink font-sans text-white">
+        <Intro />
+        <NavLoader />
         <ScrollReset />
         <CartProvider>
           <Header />

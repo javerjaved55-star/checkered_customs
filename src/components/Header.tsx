@@ -33,7 +33,8 @@ export default function Header() {
     >
       <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 md:px-10">
         <Link href="/" className="flex items-center gap-3" aria-label={`${store.name} home`}>
-          <span className="checker-badge" aria-hidden />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/cc-mark-white.png" alt="" width={36} height={36} className="h-8 w-8 transition-transform duration-500 hover:rotate-[360deg] md:h-9 md:w-9" />
           <span className="whitespace-nowrap font-display text-base tracking-wide uppercase md:text-xl">{store.name}</span>
         </Link>
         <nav className="flex items-center gap-3 whitespace-nowrap text-xs uppercase tracking-[0.18em] md:gap-6 md:text-sm">

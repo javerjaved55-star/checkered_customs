@@ -7,6 +7,7 @@ import { money } from "@/lib/money";
 import type { Card, Swatch } from "@/lib/types";
 import Swatches from "./Swatches";
 import QuickAdd from "./QuickAdd";
+import PaintSwap from "./PaintSwap";
 
 export function PriceLine({ c }: { c: Card }) {
   return (
@@ -18,18 +19,20 @@ export function PriceLine({ c }: { c: Card }) {
 }
 
 export default function ProductCard({ c, eager = false }: { c: Card; eager?: boolean }) {
-  const [preview, setPreview] = useState<Swatch | null>(null);
+  const [preview, setPreviewState] = useState<Swatch | null>(null);
+  const [painted, setPainted] = useState(false);
+  const setPreview = (s: Swatch | null) => { if (s) setPainted(true); setPreviewState(s); };
   const src = preview?.image ?? c.image;
+  const back = c.swatches[0]?.hex ?? "#f4f4f1";
   return (
     <article className="reveal group">
       <Link href={`/products/${c.handle}`} className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-paper">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={img(src, 600)}
-          alt={c.title}
-          loading={eager ? "eager" : "lazy"}
-          className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
-        />
+        {painted ? (
+          <PaintSwap src={img(src, 600)} splash={{ hex: preview?.hex ?? back, x: 20, y: 105 }} alt={c.title} className="absolute inset-0 transition duration-500 group-hover:scale-105" imgClassName="object-cover object-top" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={img(src, 600)} alt={c.title} loading={eager ? "eager" : "lazy"} className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105" />
+        )}
         <span className="absolute left-3 top-3 rounded-full bg-ink/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
           {c.brand}
         </span>
