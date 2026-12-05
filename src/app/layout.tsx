@@ -4,8 +4,8 @@ import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import Header from "@/components/Header";
 import CartDrawer from "@/components/CartDrawer";
-import SmoothScroll from "@/components/SmoothScroll";
 import { store } from "@/lib/config";
+import ScrollReset from "@/components/ScrollReset";
 
 const display = Anton({ weight: "400", subsets: ["latin"], variable: "--font-display" });
 const sans = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -24,8 +24,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} antialiased`}>
       <body className="bg-ink font-sans text-white">
+        <ScrollReset />
         <CartProvider>
-          <SmoothScroll />
           <Header />
           <main>{children}</main>
           <CartDrawer />

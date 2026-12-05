@@ -2,9 +2,9 @@
 
 import { useSearchParams } from "next/navigation";
 import ShopGrid from "@/components/ShopGrid";
-import type { Product } from "@/lib/types";
+import type { Card } from "@/lib/types";
 
-export default function ShopFromQuery({ products }: { products: Product[] }) {
-  const type = useSearchParams().get("type") ?? "";
-  return <ShopGrid key={type} products={products} initialType={type} />;
+export default function ShopFromQuery({ cards, brands }: { cards: Card[]; brands: string[] }) {
+  const c = useSearchParams().get("c") ?? "";
+  return <ShopGrid key={c} cards={cards} brands={brands} initialCollection={c} />;
 }

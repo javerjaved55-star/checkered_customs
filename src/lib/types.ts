@@ -24,6 +24,7 @@ export type Product = {
   price: number;
   compareAtPrice: number | null;
   available: boolean;
+  fromPrice?: { from: number; note: string };
   sample?: boolean;
 };
 
@@ -32,4 +33,46 @@ export type Catalog = {
   syncedAt: string;
   currency: string;
   products: Product[];
+  swatches?: Record<string, string>;
+  bestSellers?: string[];
+};
+
+// apparel: decorated through the store's design studio
+// promo:   sold in quantity tiers, added straight to the cart
+// standard: anything else, added straight to the cart
+export type Kind = "apparel" | "promo" | "standard";
+
+export type Swatch = { name: string; hex: string; image: string | null };
+
+// Small, listing-sized view of a product that is safe to send to the browser.
+export type Card = {
+  handle: string;
+  title: string;
+  brand: string;
+  type: string;
+  kind: Kind;
+  price: number;
+  priceNote: string;
+  image: string | null;
+  swatches: Swatch[];
+  colorCount: number;
+  collections: string[];
+  quick: { variantId: number; title: string; price: number } | null;
+};
+
+// Product-page view: full options and variants, but only the images the page can show.
+export type ProductDetail = {
+  handle: string;
+  title: string;
+  vendor: string;
+  type: string;
+  kind: Kind;
+  descriptionHtml: string;
+  options: ProductOption[];
+  variants: Variant[];
+  swatches: Swatch[];
+  images: string[];
+  price: number;
+  priceNote: string;
+  freeProof: boolean;
 };

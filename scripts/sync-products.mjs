@@ -32,20 +32,30 @@ function finalize(p) {
 async function login() {
   const pw = process.env.STOREFRONT_PASSWORD;
   if (!pw) return "";
+  const jar = new Map();
+  const keep = (res) => (res.headers.getSetCookie?.() ?? []).forEach((c) => {
+    const [kv] = c.split(";");
+    const i = kv.indexOf("=");
+    jar.set(kv.slice(0, i), kv.slice(i + 1));
+  });
+  const header = () => [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
+  keep(await fetch(`https://${domain}/password`, { redirect: "manual" }));
   const res = await fetch(`https://${domain}/password`, {
     method: "POST",
     redirect: "manual",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
+    headers: { "content-type": "application/x-www-form-urlencoded", cookie: header() },
     body: new URLSearchParams({ form_type: "storefront_password", utf8: "✓", password: pw }),
   });
-  const cookies = res.headers.getSetCookie?.() ?? [];
-  const jar = cookies.map((c) => c.split(";")[0]).join("; ");
-  if (!jar.includes("storefront_digest")) throw new Error("Storefront password was not accepted.");
-  return jar;
+  keep(res);
+  const to = res.headers.get("location") || "";
+  if (res.status !== 302 || to.includes("/password")) throw new Error("Storefront password was not accepted.");
+  return header();
 }
 
+let cookie = "";
+
 async function fromFeed() {
-  const cookie = await login();
+  cookie = await login();
   const products = [];
   for (let page = 1; page < 100; page++) {
     const res = await fetch(`https://${domain}/products.json?limit=250&page=${page}`, {
@@ -150,8 +160,45 @@ function fromCsv(path) {
   return { source: "csv", products };
 }
 
+// The theme's collection pages carry two things the JSON feed lacks: the "From $X" price
+// shown to shoppers (decorated price for apparel, per-piece price for promo items) and
+// the hex colour of each swatch. Read them so the new site matches the live store.
+async function themeExtras() {
+  const prices = {};
+  const swatches = {};
+  for (let page = 1; page < 200; page++) {
+    const res = await fetch(`https://${domain}/collections/all?page=${page}`, { headers: cookie ? { cookie } : {} });
+    if (!res.ok) break;
+    const html = await res.text();
+    const cards = html.split('<div class="bd">').slice(1);
+    if (!cards.length) break;
+    for (const card of cards) {
+      const handle = card.match(/href="\/products\/([^"?]+)"/)?.[1];
+      for (const [, hex, name] of card.matchAll(/background:(#[0-9a-fA-F]{3,6})" title="([^"]+)"/g)) {
+        if (hex.toLowerCase() !== "#ccc") swatches[name.trim()] = hex.toLowerCase();
+      }
+      const pr = card.match(/class="pr"[^>]*>\s*From <b>\$([0-9.,]+)<\/b>\s*(?:<span[^>]*>)?([^<]*)/);
+      if (handle && pr) prices[handle] = { from: Number(pr[1].replace(/,/g, "")), note: pr[2].trim() };
+    }
+  }
+  const bestSellers = [];
+  const res = await fetch(`https://${domain}/collections/best-sellers`, { headers: cookie ? { cookie } : {} });
+  if (res.ok) for (const [, h] of (await res.text()).matchAll(/<h3><a href="\/products\/([^"?]+)/g)) bestSellers.push(h);
+  return { prices, swatches, bestSellers };
+}
+
 const csvIdx = process.argv.indexOf("--csv");
 const result = csvIdx > -1 ? fromCsv(process.argv[csvIdx + 1]) : await fromFeed();
-writeFileSync(out, JSON.stringify({ ...result, currency, syncedAt: new Date().toISOString() }, null, 2));
+if (result.source === "shopify") {
+  try {
+    const { prices, swatches, bestSellers } = await themeExtras();
+    result.bestSellers = bestSellers;
+    for (const p of result.products) if (prices[p.handle]) p.fromPrice = prices[p.handle];
+    result.swatches = swatches;
+    console.log(`Theme prices for ${Object.keys(prices).length} products, ${Object.keys(swatches).length} swatch colours`);
+  } catch (e) {
+    console.warn("Could not read theme prices/swatches:", e.message);
+  }
+}
+writeFileSync(out, JSON.stringify({ ...result, currency, syncedAt: new Date().toISOString() }));
 console.log(`Synced ${result.products.length} products from ${result.source} -> data/catalog.json`);
-for (const p of result.products) console.log(`  - ${p.title} (${p.variants.length} variants, ${p.images.length} images)`);

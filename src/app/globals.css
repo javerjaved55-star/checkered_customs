@@ -4,13 +4,11 @@
   --color-ink: #0a0a0a;
   --color-ink-2: #141414;
   --color-accent: #e8ff3a;
+  --color-paper: #f4f4f1;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-display), Impact, sans-serif;
 }
 
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: clip; }
 
 ::selection { background: var(--color-accent); color: var(--color-ink); }
 
@@ -27,7 +25,7 @@ html.lenis, html.lenis body { height: auto; }
   opacity: .12;
 }
 .checker-floor {
-  position: absolute; left: -50%; right: -50%; bottom: -30%; height: 90%;
+  position: absolute; left: -50%; right: -50%; bottom: -35%; height: 80%; pointer-events: none;
   background: repeating-conic-gradient(rgba(255,255,255,.09) 0 25%, transparent 0 50%) 0 0 / 120px 120px;
   transform: perspective(600px) rotateX(68deg);
   transform-origin: 50% 100%;
@@ -57,6 +55,18 @@ html.lenis, html.lenis body { height: auto; }
 .chip:hover { border-color: rgba(255,255,255,.6); }
 .chip-on { background: #fff; color: var(--color-ink); border-color: #fff; }
 
+.field {
+  border-radius: 9999px; border: 1px solid rgba(255,255,255,.15); background: var(--color-ink);
+  padding: .7rem 1.2rem; font-size: .9rem; outline: none; color: #fff;
+}
+.field:focus { border-color: var(--color-accent); }
+textarea.field { border-radius: 1rem; }
+.fade-in { animation: fade .35s ease-out; }
+@keyframes fade { from { opacity: 0; transform: scale(.98); } }
+.prose-desc table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: .9rem; }
+.prose-desc th, .prose-desc td { border-bottom: 1px solid rgba(255,255,255,.1); padding: .5rem .25rem; text-align: left; }
+.prose-desc th { color: rgba(255,255,255,.5); font-weight: 500; }
+.prose-desc h2, .prose-desc h3 { font-weight: 600; margin: 1.25rem 0 .5rem; color: #fff; }
 .tag { border-radius: 9999px; padding: .25rem .65rem; font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; backdrop-filter: blur(6px); }
 
 .glare { background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,.22), transparent 45%); mix-blend-mode: overlay; }
@@ -73,3 +83,14 @@ html.lenis, html.lenis body { height: auto; }
   .ticker { animation: none; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }

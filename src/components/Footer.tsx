@@ -2,23 +2,43 @@ import Link from "next/link";
 import { store } from "@/lib/config";
 
 export default function Footer() {
+  const l = store.links;
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-ink px-5 pb-10 pt-24 md:px-10">
-      <div className="mx-auto max-w-[1600px]">
-        <div className="flex flex-col justify-between gap-10 md:flex-row md:items-end">
-          <h2 className="font-display text-6xl uppercase leading-[0.85] md:text-[8vw]">Ready to<br /><span className="text-accent">ride?</span></h2>
-          <Link href="/shop" className="btn-primary self-start text-lg md:self-auto">Shop the full store →</Link>
-        </div>
-        <div className="checker-strip my-16" aria-hidden />
-        <div className="flex flex-col justify-between gap-4 text-sm text-white/50 md:flex-row">
-          <p>© {store.name}. Checkout powered by Shopify.</p>
-          <div className="flex gap-6">
-            <Link href="/shop" className="hover:text-white">Shop</Link>
-            <a href={`https://${store.domain}/policies/refund-policy`} className="hover:text-white">Returns</a>
-            <a href={`https://${store.domain}/policies/shipping-policy`} className="hover:text-white">Shipping</a>
-            <a href={`https://${store.domain}/pages/contact`} className="hover:text-white">Contact</a>
+    <footer className="border-t border-white/10 bg-ink px-5 pb-10 pt-20 md:px-10">
+      <div className="mx-auto max-w-[1500px]">
+        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <h2 className="font-display text-5xl uppercase leading-[0.9] md:text-7xl">Got a logo?<br /><span className="text-accent">Let&apos;s print it.</span></h2>
+          <div className="flex flex-wrap gap-3">
+            <a href={l.studio} className="btn-primary">Start designing</a>
+            <a href={l.quote} className="btn-ghost">Get a quote</a>
           </div>
         </div>
+        <div className="checker-strip my-14" aria-hidden />
+        <div className="grid gap-8 text-sm text-white/60 md:grid-cols-4">
+          <div>
+            <p className="mb-3 font-semibold text-white">{store.name}</p>
+            <p>Custom printing & embroidery in {store.location}.</p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="font-semibold text-white">Shop</p>
+            <Link href="/shop" className="hover:text-white">All products</Link>
+            <a href={l.bundles} className="hover:text-white">Bundles</a>
+            <a href={l.reorder} className="hover:text-white">Reorder</a>
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="font-semibold text-white">Services</p>
+            <a href={l.studio} className="hover:text-white">Design studio</a>
+            <a href={l.contractPrinting} className="hover:text-white">Contract printing</a>
+            <a href={l.wholesale} className="hover:text-white">Wholesale</a>
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="font-semibold text-white">Company</p>
+            <a href={l.about} className="hover:text-white">About</a>
+            <a href={l.contact} className="hover:text-white">Contact</a>
+            <a href={l.quote} className="hover:text-white">Get a quote</a>
+          </div>
+        </div>
+        <p className="mt-12 text-xs text-white/40">© {store.name}. Secure checkout by Shopify.</p>
       </div>
     </footer>
   );

@@ -10,9 +10,7 @@ export default function CartDrawer() {
   const { lines, open, setOpen, setQty, subtotal, checkoutUrl, count } = useCart();
 
   useEffect(() => {
-    const lenis = (window as unknown as { lenis?: { stop: () => void; start: () => void } }).lenis;
-    if (open) lenis?.stop();
-    else lenis?.start();
+    document.documentElement.style.overflow = open ? "hidden" : "";
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
@@ -48,7 +46,7 @@ export default function CartDrawer() {
           </div>
         ) : null}
 
-        <div className="flex-1 overflow-y-auto p-6" data-lenis-prevent>
+        <div className="flex-1 overflow-y-auto overscroll-contain p-6">
           {lines.length === 0 ? (
             <div className="grid h-full place-items-center text-center text-white/60">
               <div>
@@ -61,10 +59,11 @@ export default function CartDrawer() {
               {lines.map((l) => (
                 <li key={l.variantId} className="flex gap-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={l.image} alt="" className="h-24 w-20 rounded-lg bg-white/5 object-cover" />
+                  <img src={l.image} alt="" className="h-20 w-20 rounded-lg bg-paper object-contain p-1" />
                   <div className="flex flex-1 flex-col">
                     <Link href={`/products/${l.handle}`} onClick={() => setOpen(false)} className="font-medium hover:text-accent">{l.title}</Link>
                     {l.variantTitle !== "Default Title" && <span className="text-sm text-white/50">{l.variantTitle}</span>}
+                    {l.notes && <span className="line-clamp-2 text-xs text-white/40">Notes: {l.notes}</span>}
                     <div className="mt-auto flex items-center justify-between">
                       <div className="flex items-center rounded-full border border-white/15">
                         <button className="px-3 py-1" onClick={() => setQty(l.variantId, l.qty - 1)} aria-label="Decrease quantity">−</button>

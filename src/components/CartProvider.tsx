@@ -11,6 +11,7 @@ export type CartLine = {
   price: number;
   image: string;
   qty: number;
+  notes?: string;
 };
 
 type Cart = {
@@ -28,10 +29,16 @@ const Ctx = createContext<Cart | null>(null);
 const KEY = "cc-cart-v1";
 
 // Shopify cart permalink: /cart/<variant>:<qty>,... creates a cart and opens checkout.
-export function checkoutLink(lines: { variantId: number; qty: number }[]) {
+// Imprint notes travel as the order note so the shop sees them with the order.
+export function checkoutLink(lines: { variantId: number; qty: number; title?: string; variantTitle?: string; notes?: string }[]) {
   const valid = lines.filter((l) => l.variantId > 0 && l.qty > 0);
   if (!valid.length) return `https://${store.domain}/cart`;
-  return `https://${store.domain}/cart/${valid.map((l) => `${l.variantId}:${l.qty}`).join(",")}`;
+  const notes = valid
+    .filter((l) => l.notes?.trim())
+    .map((l) => `${l.title ?? "Item"}${l.variantTitle ? ` (${l.variantTitle})` : ""}: ${l.notes!.trim()}`)
+    .join("\n");
+  const base = `https://${store.domain}/cart/${valid.map((l) => `${l.variantId}:${l.qty}`).join(",")}`;
+  return notes ? `${base}?note=${encodeURIComponent(notes)}` : base;
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
@@ -55,7 +62,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const add = useCallback((line: Omit<CartLine, "qty">, qty = 1) => {
     setLines((prev) => {
       const hit = prev.find((l) => l.variantId === line.variantId);
-      if (hit) return prev.map((l) => (l.variantId === line.variantId ? { ...l, qty: l.qty + qty } : l));
+      if (hit) return prev.map((l) => (l.variantId === line.variantId ? { ...l, qty: l.qty + qty, notes: line.notes || l.notes } : l));
       return [...prev, { ...line, qty }];
     });
     setOpen(true);
