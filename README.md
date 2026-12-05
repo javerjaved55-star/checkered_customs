@@ -6,6 +6,7 @@ A fast, scroll-driven storefront for the Checkered Customs Shopify store. It hol
 - **Real colour swatches:** hovering a swatch on a card shows that colour's photo. On the product page, picking a colour switches the image.
 - **Apparel** (`cc-studio` tag) shows the store's "From $X with a 1-color print" price and links to the design studio, Quick order and Get a quote.
 - **Promo products** (with a Quantity option) show their quantity tiers with per-piece prices, plus imprint notes. They're added to the cart, and the notes reach the order as the Shopify order note.
+- **Design studio** (`/customize/<product>`): customers drop their logo straight onto the garment, drag, resize and rotate it inside the real print areas, remove a plain background, add text, pick colour, front/back/sleeve views and sizes, and see the live price. Pricing, print areas and cart lines are a port of the store's own studio (`cc-core.js` / `studio.js`), so a design becomes the same cart: garment sizes, print or embroidery fees per location, and setup or digitizing.
 - **Shop page:** collections, brand filter, search, sorting and "show more".
 - Respects `prefers-reduced-motion`. Grids animate with CSS scroll-driven animations, and browsers without support just show the content.
 
@@ -19,6 +20,11 @@ npm run sync                           # once the store is public
 ```
 
 Commit the updated `data/catalog.json`, and Vercel redeploys automatically. The full catalog is only read at build time. The browser receives just the small listing data.
+
+## Design studio setup
+
+- **Logo uploads:** in Vercel, go to Storage → Create → Blob, choose **public** access and connect it to this project, then redeploy. Customer artwork and a mockup of each design go there, and their links are included on the order. Until then, the studio still works and the order says the customer will email their artwork.
+- **Per-line properties (optional):** set `NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` to a Storefront API public access token (from Shopify's Headless channel). Checkout then keeps each line's Design ID, placement and artwork links as line-item properties, exactly like the store's own studio. Without the token, everything goes through a Shopify cart link, and the design details go in the order note.
 
 ## Settings
 

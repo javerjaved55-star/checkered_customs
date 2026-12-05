@@ -38,7 +38,7 @@ export default function Header() {
         </Link>
         <nav className="flex items-center gap-3 whitespace-nowrap text-xs uppercase tracking-[0.18em] md:gap-6 md:text-sm">
           <Link href="/shop" className="hover:text-accent transition-colors">Shop</Link>
-          <a href={store.links.studio} className="hidden md:inline hover:text-accent transition-colors">Design studio</a>
+          <Link href="/customize" className="hidden md:inline hover:text-accent transition-colors">Design studio</Link>
           <a href={store.links.bundles} className="hidden lg:inline hover:text-accent transition-colors">Bundles</a>
           <a href={store.links.quote} className="hidden md:inline hover:text-accent transition-colors">Get a quote</a>
           <button

@@ -25,6 +25,7 @@ export type Product = {
   compareAtPrice: number | null;
   available: boolean;
   fromPrice?: { from: number; note: string };
+  views?: Record<string, Record<string, string>>;
   sample?: boolean;
 };
 
@@ -75,4 +76,17 @@ export type ProductDetail = {
   price: number;
   priceNote: string;
   freeProof: boolean;
+};
+
+export type StudioProduct = {
+  handle: string;
+  title: string;
+  brand: string;
+  type: string;
+  areas: import("./studio").Area[];
+  colors: Swatch[];
+  sizes: string[];
+  views: Record<string, Partial<Record<import("./studio").View, import("./studio").ViewPhoto>>>;
+  variants: { id: number; color: string; size: string; cents: number; available: boolean }[];
+  fromPrice: number;
 };

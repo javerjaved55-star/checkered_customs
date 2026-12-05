@@ -52,7 +52,7 @@ export default function Hero({ featured, total }: { featured: Card[]; total: num
           </h1>
           <p className="h-in mt-6 max-w-lg text-lg text-white/70">{store.tagline}</p>
           <div className="h-in mt-8 flex flex-wrap gap-3">
-            <a href={store.links.studio} className="btn-primary">Start designing</a>
+            <Link href="/customize" className="btn-primary">Start designing</Link>
             <Link href="/shop" className="btn-ghost">Shop {total} products</Link>
           </div>
         </div>

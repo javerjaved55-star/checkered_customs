@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { store } from "@/lib/config";
+import { checkoutUrl, permalink, type CheckoutLine } from "@/lib/checkout";
 
 export type CartLine = {
   variantId: number;
@@ -14,50 +14,64 @@ export type CartLine = {
   notes?: string;
 };
 
+// A finished studio design: garment sizes plus decoration and setup lines, sold as one unit.
+export type DesignEntry = {
+  id: string;
+  handle: string;
+  title: string;
+  color: string;
+  thumb: string;
+  pieces: number;
+  totalCents: number;
+  summary: string[];
+  items: CheckoutLine[];
+  noteText: string;
+};
+
 type Cart = {
   lines: CartLine[];
+  designs: DesignEntry[];
   count: number;
   subtotal: number;
   open: boolean;
   setOpen: (o: boolean) => void;
   add: (line: Omit<CartLine, "qty">, qty?: number) => void;
+  addDesign: (d: DesignEntry) => void;
+  removeDesign: (id: string) => void;
   setQty: (variantId: number, qty: number) => void;
-  checkoutUrl: string;
+  checkout: () => Promise<void>;
 };
 
 const Ctx = createContext<Cart | null>(null);
-const KEY = "cc-cart-v1";
+const KEY = "cc-cart-v2";
 
-// Shopify cart permalink: /cart/<variant>:<qty>,... creates a cart and opens checkout.
-// Imprint notes travel as the order note so the shop sees them with the order.
+const lineNote = (l: CartLine) => (l.notes?.trim() ? `${l.title}${l.variantTitle && l.variantTitle !== "Default Title" ? ` (${l.variantTitle})` : ""}: ${l.notes.trim()}` : "");
+
+// "Buy it now" for a single product.
 export function checkoutLink(lines: { variantId: number; qty: number; title?: string; variantTitle?: string; notes?: string }[]) {
-  const valid = lines.filter((l) => l.variantId > 0 && l.qty > 0);
-  if (!valid.length) return `https://${store.domain}/cart`;
-  const notes = valid
-    .filter((l) => l.notes?.trim())
-    .map((l) => `${l.title ?? "Item"}${l.variantTitle ? ` (${l.variantTitle})` : ""}: ${l.notes!.trim()}`)
-    .join("\n");
-  const base = `https://${store.domain}/cart/${valid.map((l) => `${l.variantId}:${l.qty}`).join(",")}`;
-  return notes ? `${base}?note=${encodeURIComponent(notes)}` : base;
+  const note = lines.map((l) => (l.notes?.trim() ? `${l.title ?? "Item"}${l.variantTitle ? ` (${l.variantTitle})` : ""}: ${l.notes.trim()}` : "")).filter(Boolean).join("\n");
+  return permalink(lines, note);
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
+  const [designs, setDesigns] = useState<DesignEntry[]>([]);
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(KEY);
+      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
       // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from storage once on mount
-      if (saved) setLines(JSON.parse(saved));
+      if (saved) { setLines(saved.lines ?? []); setDesigns(saved.designs ?? []); }
     } catch {}
     setReady(true);
   }, []);
 
   useEffect(() => {
-    if (ready) localStorage.setItem(KEY, JSON.stringify(lines));
-  }, [lines, ready]);
+    if (!ready) return;
+    try { localStorage.setItem(KEY, JSON.stringify({ lines, designs })); } catch {}
+  }, [lines, designs, ready]);
 
   const add = useCallback((line: Omit<CartLine, "qty">, qty = 1) => {
     setLines((prev) => {
@@ -68,22 +82,41 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setOpen(true);
   }, []);
 
+  const addDesign = useCallback((d: DesignEntry) => {
+    setDesigns((prev) => [...prev.filter((x) => x.id !== d.id), d]);
+    setOpen(true);
+  }, []);
+  const removeDesign = useCallback((id: string) => setDesigns((prev) => prev.filter((d) => d.id !== id)), []);
+
   const setQty = useCallback((variantId: number, qty: number) => {
     setLines((prev) => (qty <= 0 ? prev.filter((l) => l.variantId !== variantId) : prev.map((l) => (l.variantId === variantId ? { ...l, qty } : l))));
   }, []);
 
+  const checkout = useCallback(async () => {
+    const all: CheckoutLine[] = [
+      ...lines.map((l) => ({ variantId: l.variantId, qty: l.qty, properties: l.notes ? { "Imprint notes": l.notes } : undefined })),
+      ...designs.flatMap((d) => d.items),
+    ];
+    const plainNotes = lines.map(lineNote).filter(Boolean).join("\n");
+    const fullNote = [plainNotes, ...designs.map((d) => d.noteText)].filter(Boolean).join("\n\n");
+    window.location.href = await checkoutUrl(all, plainNotes, fullNote);
+  }, [lines, designs]);
+
   const value = useMemo<Cart>(
     () => ({
       lines,
-      count: lines.reduce((s, l) => s + l.qty, 0),
-      subtotal: lines.reduce((s, l) => s + l.qty * l.price, 0),
+      designs,
+      count: lines.reduce((s, l) => s + l.qty, 0) + designs.reduce((s, d) => s + d.pieces, 0),
+      subtotal: lines.reduce((s, l) => s + l.qty * l.price, 0) + designs.reduce((s, d) => s + d.totalCents / 100, 0),
       open,
       setOpen,
       add,
+      addDesign,
+      removeDesign,
       setQty,
-      checkoutUrl: checkoutLink(lines),
+      checkout,
     }),
-    [lines, open, add, setQty],
+    [lines, designs, open, add, addDesign, removeDesign, setQty, checkout],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

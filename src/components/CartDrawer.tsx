@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "./CartProvider";
 import { money } from "@/lib/money";
 import { store } from "@/lib/config";
 
 export default function CartDrawer() {
-  const { lines, open, setOpen, setQty, subtotal, checkoutUrl, count } = useCart();
+  const { lines, designs, open, setOpen, setQty, removeDesign, subtotal, checkout, count } = useCart();
+  const [going, setGoing] = useState(false);
 
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
@@ -47,7 +48,7 @@ export default function CartDrawer() {
         ) : null}
 
         <div className="flex-1 overflow-y-auto overscroll-contain p-6">
-          {lines.length === 0 ? (
+          {lines.length === 0 && designs.length === 0 ? (
             <div className="grid h-full place-items-center text-center text-white/60">
               <div>
                 <p className="mb-6">Your cart is empty.</p>
@@ -56,6 +57,22 @@ export default function CartDrawer() {
             </div>
           ) : (
             <ul className="space-y-5">
+              {designs.map((d) => (
+                <li key={d.id} className="flex gap-4 rounded-2xl border border-accent/30 bg-accent/[0.04] p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={d.thumb} alt="" className="h-24 w-20 rounded-lg bg-paper object-cover" />
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Your design · {d.id}</p>
+                    <Link href={`/customize/${d.handle}`} onClick={() => setOpen(false)} className="truncate font-medium hover:text-accent">{d.title}</Link>
+                    <span className="text-xs text-white/50">{d.color} · {d.pieces} pcs</span>
+                    {d.summary.map((s) => <span key={s} className="truncate text-xs text-white/40">{s}</span>)}
+                    <div className="mt-auto flex items-center justify-between pt-1">
+                      <button onClick={() => removeDesign(d.id)} className="text-xs uppercase tracking-widest text-white/40 hover:text-white">Remove</button>
+                      <span>{money(d.totalCents / 100)}</span>
+                    </div>
+                  </div>
+                </li>
+              ))}
               {lines.map((l) => (
                 <li key={l.variantId} className="flex gap-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -79,11 +96,17 @@ export default function CartDrawer() {
           )}
         </div>
 
-        {lines.length > 0 && (
+        {(lines.length > 0 || designs.length > 0) && (
           <div className="border-t border-white/10 p-6">
             <div className="mb-1 flex justify-between text-lg"><span>Subtotal</span><span>{money(subtotal)}</span></div>
             <p className="mb-5 text-xs text-white/50">Shipping and taxes are calculated at checkout.</p>
-            <a href={checkoutUrl} className="btn-primary w-full justify-center text-base">Checkout securely</a>
+            <button
+              onClick={async () => { setGoing(true); try { await checkout(); } finally { setTimeout(() => setGoing(false), 4000); } }}
+              disabled={going}
+              className="btn-primary w-full justify-center text-base disabled:opacity-60"
+            >
+              {going ? "Opening checkout…" : "Checkout securely"}
+            </button>
           </div>
         )}
       </aside>

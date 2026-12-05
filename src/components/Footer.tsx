@@ -9,7 +9,7 @@ export default function Footer() {
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <h2 className="font-display text-5xl uppercase leading-[0.9] md:text-7xl">Got a logo?<br /><span className="text-accent">Let&apos;s print it.</span></h2>
           <div className="flex flex-wrap gap-3">
-            <a href={l.studio} className="btn-primary">Start designing</a>
+            <Link href="/customize" className="btn-primary">Start designing</Link>
             <a href={l.quote} className="btn-ghost">Get a quote</a>
           </div>
         </div>
@@ -27,7 +27,7 @@ export default function Footer() {
           </div>
           <div className="flex flex-col gap-2">
             <p className="font-semibold text-white">Services</p>
-            <a href={l.studio} className="hover:text-white">Design studio</a>
+            <Link href="/customize" className="hover:text-white">Design studio</Link>
             <a href={l.contractPrinting} className="hover:text-white">Contract printing</a>
             <a href={l.wholesale} className="hover:text-white">Wholesale</a>
           </div>

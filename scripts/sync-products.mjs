@@ -187,6 +187,38 @@ async function themeExtras() {
   return { prices, swatches, bestSellers };
 }
 
+// Apparel photos are labelled "<title> - <colour> - <view>" in the product media.
+// The design studio needs these to show the front, back and sides of each colour.
+async function apparelViews(products) {
+  const out = {};
+  const todo = products.filter((p) => p.tags.includes("cc-studio"));
+  let i = 0;
+  async function worker() {
+    while (i < todo.length) {
+      const p = todo[i++];
+      try {
+        const res = await fetch(`https://${domain}/products/${p.handle}.js`, { headers: cookie ? { cookie } : {} });
+        if (!res.ok) continue;
+        const j = await res.json();
+        const views = {};
+        for (const m of j.media || []) {
+          const parts = (m.alt || "").split(" - ");
+          if (parts.length < 3) continue;
+          const view = parts.pop().trim().toLowerCase();
+          const color = parts.pop().trim();
+          const src = m.src || m.preview_image?.src;
+          if (!src) continue;
+          views[color] ??= {};
+          views[color][view] ??= src.startsWith("//") ? `https:${src}` : src;
+        }
+        if (Object.keys(views).length) out[p.handle] = views;
+      } catch {}
+    }
+  }
+  await Promise.all(Array.from({ length: 8 }, worker));
+  return out;
+}
+
 const csvIdx = process.argv.indexOf("--csv");
 const result = csvIdx > -1 ? fromCsv(process.argv[csvIdx + 1]) : await fromFeed();
 if (result.source === "shopify") {
@@ -195,6 +227,9 @@ if (result.source === "shopify") {
     result.bestSellers = bestSellers;
     for (const p of result.products) if (prices[p.handle]) p.fromPrice = prices[p.handle];
     result.swatches = swatches;
+    const views = await apparelViews(result.products);
+    for (const p of result.products) if (views[p.handle]) p.views = views[p.handle];
+    console.log(`Studio photo views for ${Object.keys(views).length} apparel products`);
     console.log(`Theme prices for ${Object.keys(prices).length} products, ${Object.keys(swatches).length} swatch colours`);
   } catch (e) {
     console.warn("Could not read theme prices/swatches:", e.message);

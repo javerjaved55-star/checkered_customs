@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { ViewTransition, useEffect, useMemo, useRef, useState } from "react";
 import { useCart, checkoutLink } from "./CartProvider";
 import { Dot } from "./Swatches";
 import { gsap, reducedMotion } from "@/lib/gsap";
@@ -70,11 +71,13 @@ export default function ProductView({ p }: { p: ProductDetail }) {
       <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div className="lg:sticky lg:top-24 lg:self-start">
           <div className="[perspective:1400px]" onPointerMove={tilt} onPointerLeave={untilt}>
+            <ViewTransition name={`product-${p.handle}`} share="morph" default="none">
             <div ref={stage} className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-paper shadow-[0_50px_100px_-40px_rgba(0,0,0,.9)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img key={main ?? "none"} src={img(main, 1200)} alt={color ? `${p.title} in ${color.name}` : p.title} className="fade-in h-full w-full object-cover object-top" />
               {color && <span className="absolute bottom-4 left-4 rounded-full bg-ink/85 px-3 py-1.5 text-xs text-white">{color.name}</span>}
             </div>
+            </ViewTransition>
           </div>
           {thumbs.length > 1 && (
             <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
@@ -147,12 +150,12 @@ export default function ProductView({ p }: { p: ProductDetail }) {
           <div ref={buyRef} className="mt-9 flex flex-col gap-3">
             {apparel ? (
               <>
-                <a href={store.links.studioFor(p.handle)} className="btn-primary justify-center text-base">Customize in the design studio</a>
+                <Link href={`/customize/${p.handle}`} className="btn-primary justify-center text-base">Customize it: add your logo →</Link>
                 <div className="grid grid-cols-2 gap-3">
                   <a href={store.links.quickOrderFor(p.handle)} className="btn-ghost justify-center">Quick order</a>
                   <a href={store.links.quoteFor(p.handle)} className="btn-ghost justify-center">Get a quote</a>
                 </div>
-                <p className="text-sm text-white/50">Add your logo, pick sizes and see the exact price in the studio.</p>
+                <p className="text-sm text-white/50">Drop your logo on it, drag it into place and see the exact price live.</p>
               </>
             ) : (
               <>
@@ -204,7 +207,7 @@ export default function ProductView({ p }: { p: ProductDetail }) {
             <p className="text-sm text-white/60">{color ? `${color.name} · ` : ""}{apparel ? `From ${money(p.price)}` : money(variant.price)}</p>
           </div>
           {apparel ? (
-            <a href={store.links.studioFor(p.handle)} className="btn-primary">Customize</a>
+            <Link href={`/customize/${p.handle}`} className="btn-primary">Customize</Link>
           ) : (
             <button disabled={!variant.available} onClick={addToCart} className="btn-primary disabled:opacity-40">{variant.available ? "Add to cart" : "Sold out"}</button>
           )}

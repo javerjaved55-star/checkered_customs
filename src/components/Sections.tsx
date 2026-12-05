@@ -52,7 +52,7 @@ export function HowItWorks() {
           ))}
         </Reveal>
         <div className="mt-10 flex flex-wrap gap-3">
-          <a href={store.links.studio} className="btn-primary">Open the design studio</a>
+          <Link href="/customize" className="btn-primary">Open the design studio</Link>
           <a href={store.links.quote} className="btn-ghost">Get a quote</a>
         </div>
       </div>

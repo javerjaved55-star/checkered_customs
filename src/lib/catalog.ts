@@ -1,9 +1,15 @@
 // Server-only: reads the full synced catalog at build time. Never import from a client component.
 import data from "../../data/catalog.json";
 import { store } from "./config";
-import type { Card, Catalog, Kind, Product, ProductDetail, Swatch } from "./types";
+import type { Card, Catalog, Kind, Product, ProductDetail, Swatch, StudioProduct } from "./types";
+import { areasFor, kindOf as kindOfGarment, pickViews, sortSizes, storeHex, type FeeVariants } from "./studio";
 
 const catalog = data as unknown as Catalog;
+
+// Fee products the studio adds to the cart (print, embroidery, setup); not sold on their own.
+export const studioFees: FeeVariants = Object.fromEntries(
+  catalog.products.filter((p) => p.handle.startsWith("studio-")).map((p) => [p.handle, p.variants.map((v) => ({ id: v.id, options: v.options }))]),
+);
 
 // Helper products the studio uses for fees are not for sale on their own.
 export const products: Product[] = catalog.products.filter((p) => !p.handle.startsWith("studio-"));
@@ -18,30 +24,10 @@ export function kindOf(p: Product): Kind {
 }
 
 // ---- colours -------------------------------------------------------------
+// Swatches read from the theme win; otherwise use the theme's own name -> colour rules.
 const known = catalog.swatches ?? {};
-const BASIC: Record<string, string> = {
-  black: "#111111", white: "#ffffff", navy: "#1f2a44", red: "#c8102e", royal: "#2554c7", blue: "#2f7fc1",
-  green: "#2e9b4f", forest: "#24452f", kelly: "#2e9b4f", lime: "#9bd13a", olive: "#6b6b3a", military: "#5b5b3a",
-  grey: "#9a9a9a", gray: "#9a9a9a", heather: "#b5b5b5", charcoal: "#3d3d3d", graphite: "#4a4a4a", ash: "#d9d9d6",
-  silver: "#c0c0c0", maroon: "#6d1f2a", burgundy: "#6d1f2a", cardinal: "#8a1c2b", orange: "#f26b21", yellow: "#f2c230",
-  gold: "#f2a900", purple: "#5b2d8e", pink: "#f4a6c6", brown: "#5a3b26", tan: "#c9a77c", khaki: "#c3b091", sand: "#d8c8a8",
-  natural: "#efe7d6", cream: "#f3ead3", ivory: "#f6f1e1", teal: "#1a8a8a", turquoise: "#30c5c5", aqua: "#4fd1d9",
-  mint: "#a8e6cf", coral: "#ff7f6e", berry: "#9b2a5b", camo: "#6b6b4a", clear: "#e8f2f6", neon: "#d4ff3a", sky: "#8ecdf0",
-  carolina: "#7bafd4", sapphire: "#0f52ba", indigo: "#3f4a8a", denim: "#4a6a8a", stone: "#bdb6a6", pepper: "#555555",
-};
-// Learn word -> hex from the store's own swatches, e.g. "True Navy" teaches "navy".
-const learned: Record<string, string> = {};
-for (const [name, hex] of Object.entries(known)) {
-  const w = name.toLowerCase().split(/[^a-z]+/).filter(Boolean)[0];
-  if (w && !learned[w]) learned[w] = hex;
-}
 export function colorHex(name: string) {
-  if (known[name]) return known[name];
-  for (const w of name.toLowerCase().split(/[^a-z]+/).filter(Boolean)) {
-    if (BASIC[w]) return BASIC[w];
-    if (learned[w]) return learned[w];
-  }
-  return "#bdbdb8";
+  return known[name] ?? storeHex(name);
 }
 
 const colorIndex = (p: Product) => p.options.findIndex((o) => /colou?r/i.test(o.name));
@@ -138,3 +124,38 @@ export function related(p: Product, n = 10): Card[] {
 }
 
 export { tierPieces };
+
+// ---- design studio ----------------------------------------------------------
+export const studioProducts = products.filter((p) => kindOf(p) === "apparel");
+
+export function toStudio(p: Product): StudioProduct {
+  const ci = colorIndex(p);
+  const si = p.options.findIndex((o) => /size/i.test(o.name));
+  const colors = ci > -1 ? p.options[ci].values : ["Default"];
+  const views: StudioProduct["views"] = {};
+  for (const c of colors) {
+    const labelled = p.views?.[c];
+    const fallback = p.variants.find((v) => v.options[ci] === c && v.image)?.image ?? p.images[0]?.src;
+    views[c] = labelled ? pickViews(labelled, kindOfGarment(p.type, p.title)) : fallback ? { front: { src: fallback, mirror: false, mode: "exact" } } : {};
+  }
+  return {
+    handle: p.handle,
+    title: p.title,
+    brand: p.vendor,
+    type: p.type,
+    areas: areasFor(p.type, p.title),
+    colors: colors.map((name) => ({ name, hex: colorHex(name), image: views[name]?.front?.src ?? null })),
+    sizes: si > -1 ? sortSizes(p.options[si].values) : ["One size"],
+    views,
+    variants: p.variants.map((v) => ({
+      id: v.id,
+      color: ci > -1 ? v.options[ci] : "Default",
+      size: si > -1 ? v.options[si] : "One size",
+      cents: Math.round(v.price * 100),
+      available: v.available,
+    })),
+    fromPrice: p.fromPrice?.from ?? p.price,
+  };
+}
+
+export const studioCards: Card[] = studioProducts.map(toCard);
