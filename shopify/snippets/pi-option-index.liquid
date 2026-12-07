@@ -1,0 +1,21 @@
+{%- comment -%}
+  Prints the 0-based index of a product's colour or size option, or "null".
+  Usage: {%- capture ci -%}{% render 'pi-option-index', product: product, kind: 'color' %}{%- endcapture -%}
+{%- endcomment -%}
+{%- liquid
+  if kind == 'size'
+    assign names = 'size,sizes,talla,taille,größe,groesse,maat'
+  else
+    assign names = 'color,colour,colors,colours,farbe,couleur,kleur'
+  endif
+  assign names = names | split: ','
+  assign found = 'null'
+  for option in product.options_with_values
+    assign n = option.name | downcase | strip
+    if names contains n
+      assign found = forloop.index0
+      break
+    endif
+  endfor
+  echo found
+-%}

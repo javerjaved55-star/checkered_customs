@@ -1,0 +1,118 @@
+{%- comment -%}
+  Prove It — hero.
+  Headline words rise in one by one, the second line is outlined, and three product
+  cards float in layers: they follow the mouse at different depths (parallax) and
+  drift as you scroll. A perspective "track" floor moves underneath.
+{%- endcomment -%}
+{%- render 'pi-assets' -%}
+{%- liquid
+  assign s = section.settings
+  assign picks = s.products
+  if picks == blank and s.collection != blank
+    assign picks = s.collection.products
+  endif
+  if picks == blank
+    assign picks = collections.all.products
+  endif
+  assign depths = '18,10,30' | split: ','
+  assign d = 0
+-%}
+<section class="pi pi-hero" data-pi-hero
+  style="--pi-bg: {{ s.bg }}; --pi-fg: {{ s.fg }}; --pi-accent: {{ s.accent }};">
+  {%- if s.video != blank or s.image != blank -%}
+    <div class="pi-hero__media" aria-hidden="true">
+      {%- if s.video != blank -%}
+        {{ s.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, image_size: '1800x' }}
+      {%- else -%}
+        {{ s.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '900,1400,1800,2400' }}
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+  {%- if s.floor -%}<div class="pi-floor" aria-hidden="true"></div>{%- endif -%}
+  <div class="pi-glow" aria-hidden="true"></div>
+
+  <div class="pi-wrap">
+    <div class="pi-hero__grid">
+      <div>
+        {%- if s.kicker != blank -%}<p class="pi-kicker pi-hero__fade" style="animation-delay:.1s">{{ s.kicker }}</p>{%- endif -%}
+        <h1 class="pi-hero__title">
+          {%- assign words = s.line_1 | split: ' ' -%}
+          {%- for w in words -%}<span class="pi-word"><span style="--d: {{ d }}">{{ w }}</span></span>{% unless forloop.last %} {% endunless %}{%- assign d = d | plus: 1 -%}{%- endfor -%}
+          {%- if s.line_2 != blank -%}
+            <br>
+            {%- assign words = s.line_2 | split: ' ' -%}
+            {%- for w in words -%}<span class="pi-word"><span class="pi-outline" style="--d: {{ d }}">{{ w }}</span></span>{% unless forloop.last %} {% endunless %}{%- assign d = d | plus: 1 -%}{%- endfor -%}
+          {%- endif -%}
+        </h1>
+        {%- if s.text != blank -%}<div class="pi-lead pi-hero__fade">{{ s.text }}</div>{%- endif -%}
+        <div class="pi-hero__actions pi-hero__fade" style="animation-delay:.7s">
+          {%- if s.btn_1 != blank -%}<a href="{{ s.btn_1_url | default: routes.all_products_collection_url }}" class="pi-btn" data-pi-magnet>{{ s.btn_1 }} <span aria-hidden="true">→</span></a>{%- endif -%}
+          {%- if s.btn_2 != blank -%}<a href="{{ s.btn_2_url | default: routes.collections_url }}" class="pi-btn pi-btn--ghost" data-pi-magnet>{{ s.btn_2 }}</a>{%- endif -%}
+        </div>
+      </div>
+
+      <div class="pi-stage" data-pi-drift>
+        {%- if s.badge != blank -%}
+          <svg class="pi-badge-spin" viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="pi-badge-{{ section.id }}" d="M60 60 m-45 0 a45 45 0 1 1 90 0 a45 45 0 1 1 -90 0"/></defs>
+            <circle class="pi-badge-bg" cx="60" cy="60" r="60"/>
+            <circle class="pi-badge-dot" cx="60" cy="60" r="16"/>
+            <text><textPath href="#pi-badge-{{ section.id }}" textLength="285" lengthAdjust="spacingAndGlyphs">{{ s.badge | upcase }} • {{ s.badge | upcase }} • </textPath></text>
+          </svg>
+        {%- endif -%}
+        {%- for p in picks limit: 3 -%}
+          {%- assign i = forloop.index0 -%}
+          <div class="pi-stage__card pi-stage__card--{{ i }}">
+            <div data-depth="{{ depths[i] }}">
+              <a href="{{ p.url }}" style="--d: {{ i }}" aria-label="{{ p.title | escape }}">
+                {%- if p.featured_media -%}
+                  {{ p.featured_media | image_url: width: 900 | image_tag: loading: 'eager', sizes: '(min-width: 990px) 30vw, 60vw', widths: '400,600,900', alt: p.title }}
+                {%- else -%}
+                  {{ 'apparel-2' | placeholder_svg_tag }}
+                {%- endif -%}
+                {%- if s.show_price -%}<span class="pi-stage__price">{{ p.price | money_without_trailing_zeros }}</span>{%- endif -%}
+              </a>
+            </div>
+          </div>
+        {%- else -%}
+          {%- for i in (0..2) -%}
+            <div class="pi-stage__card pi-stage__card--{{ i }}"><div data-depth="{{ depths[i] }}"><a href="#" style="--d: {{ i }}">{{ 'apparel-1' | placeholder_svg_tag }}</a></div></div>
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+  {%- if s.cue -%}<span class="pi-scroll-cue" aria-hidden="true"></span>{%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "PI · Hero",
+  "tag": "div",
+  "settings": [
+    { "type": "header", "content": "Copy" },
+    { "type": "text", "id": "kicker", "label": "Small line", "default": "Built for game day" },
+    { "type": "text", "id": "line_1", "label": "Headline line 1", "default": "Prove it." },
+    { "type": "text", "id": "line_2", "label": "Headline line 2 (outlined)", "default": "Wear it." },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Performance sportswear and custom team gear, made to work as hard as you do.</p>" },
+    { "type": "text", "id": "btn_1", "label": "Main button", "default": "Shop new drops" },
+    { "type": "url", "id": "btn_1_url", "label": "Main button link" },
+    { "type": "text", "id": "btn_2", "label": "Second button", "default": "Team orders" },
+    { "type": "url", "id": "btn_2_url", "label": "Second button link" },
+    { "type": "text", "id": "badge", "label": "Spinning badge text (short)", "default": "Prove it" },
+    { "type": "header", "content": "Floating products" },
+    { "type": "product_list", "id": "products", "label": "Products (3)", "limit": 3 },
+    { "type": "collection", "id": "collection", "label": "…or take the first 3 from a collection" },
+    { "type": "checkbox", "id": "show_price", "label": "Show price tags", "default": true },
+    { "type": "header", "content": "Background" },
+    { "type": "image_picker", "id": "image", "label": "Background photo" },
+    { "type": "video", "id": "video", "label": "Background video (overrides the photo)" },
+    { "type": "checkbox", "id": "floor", "label": "Moving track floor", "default": true },
+    { "type": "checkbox", "id": "cue", "label": "Scroll cue", "default": true },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#0b0b0c" },
+    { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#ff4d1a" }
+  ],
+  "presets": [{ "name": "PI · Hero" }]
+}
+{% endschema %}

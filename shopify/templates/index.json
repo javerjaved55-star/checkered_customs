@@ -1,0 +1,75 @@
+{
+  "sections": {
+    "intro": { "type": "pi-intro", "settings": {} },
+    "hero": { "type": "pi-hero", "settings": {} },
+    "ticker": {
+      "type": "pi-ticker",
+      "blocks": {
+        "t1": { "type": "item", "settings": { "text": "Free shipping over $75" } },
+        "t2": { "type": "item", "settings": { "text": "Team pricing from 24 pieces" } },
+        "t3": { "type": "item", "settings": { "text": "Built to perform" } },
+        "t4": { "type": "item", "settings": { "text": "Easy 30-day returns" } }
+      },
+      "block_order": ["t1", "t2", "t3", "t4"],
+      "settings": {}
+    },
+    "gallery": { "type": "pi-gallery-3d", "settings": {} },
+    "tiles": {
+      "type": "pi-collection-tiles",
+      "blocks": {
+        "c1": { "type": "tile", "settings": { "title": "Training", "size": "wide" } },
+        "c2": { "type": "tile", "settings": { "title": "Running" } },
+        "c3": { "type": "tile", "settings": { "title": "Basketball", "size": "tall" } },
+        "c4": { "type": "tile", "settings": { "title": "Team gear" } },
+        "c5": { "type": "tile", "settings": { "title": "Accessories", "size": "wide" } }
+      },
+      "block_order": ["c1", "c2", "c3", "c4", "c5"],
+      "settings": {}
+    },
+    "tabs": {
+      "type": "pi-product-tabs",
+      "blocks": {
+        "a": { "type": "tab", "settings": { "label": "New" } },
+        "b": { "type": "tab", "settings": { "label": "Best sellers" } },
+        "c": { "type": "tab", "settings": { "label": "Sale" } }
+      },
+      "block_order": ["a", "b", "c"],
+      "settings": {}
+    },
+    "look": {
+      "type": "pi-shop-the-look",
+      "blocks": {
+        "s1": { "type": "spot", "settings": { "x": 45, "y": 30 } },
+        "s2": { "type": "spot", "settings": { "x": 52, "y": 62 } },
+        "s3": { "type": "spot", "settings": { "x": 48, "y": 88 } }
+      },
+      "block_order": ["s1", "s2", "s3"],
+      "settings": {}
+    },
+    "steps": {
+      "type": "pi-steps-stats",
+      "blocks": {
+        "p1": { "type": "step", "settings": { "title": "Pick it", "text": "Choose your gear, colours and sizes for the whole team." } },
+        "p2": { "type": "step", "settings": { "title": "Brand it", "text": "Send your logo and numbers — we set up the print for you." } },
+        "p3": { "type": "step", "settings": { "title": "Prove it", "text": "Made, packed and shipped fast, ready for game day." } },
+        "n1": { "type": "stat", "settings": { "number": "500", "suffix": "+", "label": "Teams kitted out" } },
+        "n2": { "type": "stat", "settings": { "number": "48", "suffix": "h", "label": "Average dispatch" } },
+        "n3": { "type": "stat", "settings": { "number": "4.9", "suffix": "★", "label": "Customer rating" } },
+        "n4": { "type": "stat", "settings": { "number": "30", "suffix": "-day", "label": "Easy returns" } }
+      },
+      "block_order": ["p1", "p2", "p3", "n1", "n2", "n3", "n4"],
+      "settings": {}
+    },
+    "kit": {
+      "type": "pi-team-kit",
+      "blocks": {
+        "k1": { "type": "item", "settings": { "label": "Game jersey" } },
+        "k2": { "type": "item", "settings": { "label": "Training short" } },
+        "k3": { "type": "item", "settings": { "label": "Warm-up hoodie" } }
+      },
+      "block_order": ["k1", "k2", "k3"],
+      "settings": {}
+    }
+  },
+  "order": ["intro", "hero", "ticker", "gallery", "tiles", "tabs", "look", "steps", "kit"]
+}

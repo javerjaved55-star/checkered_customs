@@ -1,0 +1,59 @@
+{%- comment -%}
+  Prove It — 3D scroll gallery.
+  The section pins while you scroll; the row of products slides sideways and each
+  card turns toward the centre in 3D. A progress bar fills underneath.
+  Reduced motion: becomes a normal swipeable row.
+{%- endcomment -%}
+{%- render 'pi-assets' -%}
+{%- liquid
+  assign s = section.settings
+  assign col = s.collection | default: collections.all
+-%}
+<section class="pi pi-g3d" data-pi-g3d style="--pi-bg: {{ s.bg }}; --pi-fg: {{ s.fg }}; --pi-accent: {{ s.accent }}; overflow: visible;">
+  <div class="pi-g3d__sticky">
+    <div class="pi-wrap pi-head">
+      <div>
+        {%- if s.kicker != blank -%}<p class="pi-kicker">{{ s.kicker }}</p>{%- endif -%}
+        <h2 class="pi-h2">{{ s.title }}</h2>
+      </div>
+      <a href="{{ col.url }}" class="pi-btn pi-btn--ghost" data-pi-magnet>{{ s.link_label }} <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="pi-g3d__track">
+      {%- for product in col.products limit: s.limit -%}
+        <div class="pi-g3d__item">
+          <div class="pi-g3d__inner">
+            {%- render 'pi-product-card', product: product, eager: forloop.first, quick_add: s.quick_add, sizes: '300px' -%}
+          </div>
+        </div>
+      {%- else -%}
+        {%- for i in (1..6) -%}
+          <div class="pi-g3d__item"><div class="pi-g3d__inner"><div class="pi-card"><div class="pi-card__tilt"><div class="pi-card__media">{{ 'apparel-1' | placeholder_svg_tag }}</div><div class="pi-card__body"><h3 class="pi-card__title">Your product</h3></div></div></div></div></div>
+        {%- endfor -%}
+      {%- endfor -%}
+      <div class="pi-g3d__end"><div><a href="{{ col.url }}">{{ s.end_label | newline_to_br }}</a></div></div>
+    </div>
+
+    <div class="pi-wrap"><div class="pi-g3d__bar"><i></i></div></div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PI · 3D scroll gallery",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Small line", "default": "Scroll to browse" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Best sellers" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "limit", "label": "Products", "min": 4, "max": 16, "step": 1, "default": 10 },
+    { "type": "checkbox", "id": "quick_add", "label": "Quick add on cards", "default": true },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "View all" },
+    { "type": "textarea", "id": "end_label", "label": "End-of-row circle", "default": "See all\nproducts →" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#0b0b0c" },
+    { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#ff4d1a" }
+  ],
+  "presets": [{ "name": "PI · 3D scroll gallery" }]
+}
+{% endschema %}

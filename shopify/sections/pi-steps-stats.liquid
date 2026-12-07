@@ -1,0 +1,81 @@
+{%- comment -%}
+  Prove It — numbered steps (or features) with optional count-up stats.
+{%- endcomment -%}
+{%- render 'pi-assets' -%}
+{%- assign s = section.settings -%}
+{%- assign steps = section.blocks | where: 'type', 'step' -%}
+{%- assign stats = section.blocks | where: 'type', 'stat' -%}
+<section class="pi pi-pad" style="--pi-bg: {{ s.bg }}; --pi-fg: {{ s.fg }}; --pi-accent: {{ s.accent }}; --cols: {{ steps.size | at_most: 4 | at_least: 1 }};">
+  <div class="pi-wrap">
+    <div class="pi-head">
+      <div>
+        {%- if s.kicker != blank -%}<p class="pi-kicker">{{ s.kicker }}</p>{%- endif -%}
+        <h2 class="pi-h2">{{ s.title }}</h2>
+        {%- if s.text != blank -%}<div class="pi-lead">{{ s.text }}</div>{%- endif -%}
+      </div>
+      {%- if s.btn != blank -%}<a href="{{ s.btn_url }}" class="pi-btn" data-pi-magnet>{{ s.btn }} <span aria-hidden="true">→</span></a>{%- endif -%}
+    </div>
+    <div class="pi-steps" data-pi-reveal>
+      {%- for block in steps -%}
+        <div class="pi-step" {{ block.shopify_attributes }}>
+          <div class="pi-step__n">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</div>
+          <h3 class="pi-step__t">{{ block.settings.title }}</h3>
+          <p class="pi-step__d">{{ block.settings.text }}</p>
+          {%- if block.settings.icon -%}{{ block.settings.icon | image_url: width: 300 | image_tag: class: 'pi-step__icon', alt: '', loading: 'lazy' }}{%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+    {%- if stats.size > 0 -%}
+      <div class="pi-stats" data-pi-reveal>
+        {%- for block in stats -%}
+          <div {{ block.shopify_attributes }}>
+            <div class="pi-stat__n">{{ block.settings.prefix }}<span data-pi-count="{{ block.settings.number }}">{{ block.settings.number }}</span>{{ block.settings.suffix }}</div>
+            <div class="pi-stat__l">{{ block.settings.label }}</div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PI · Steps + stats",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Small line", "default": "Team orders" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Kit out your squad in 3 steps" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "btn", "label": "Button", "default": "Build a team kit" },
+    { "type": "url", "id": "btn_url", "label": "Button link" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#151517" },
+    { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#ff4d1a" }
+  ],
+  "blocks": [
+    { "type": "step", "name": "Step", "settings": [
+      { "type": "text", "id": "title", "label": "Title", "default": "Pick it" },
+      { "type": "textarea", "id": "text", "label": "Text", "default": "Choose your gear and colours." },
+      { "type": "image_picker", "id": "icon", "label": "Icon (optional)" }
+    ] },
+    { "type": "stat", "name": "Stat", "settings": [
+      { "type": "text", "id": "prefix", "label": "Before the number" },
+      { "type": "text", "id": "number", "label": "Number", "default": "500" },
+      { "type": "text", "id": "suffix", "label": "After the number", "default": "+" },
+      { "type": "text", "id": "label", "label": "Label", "default": "Teams kitted out" }
+    ] }
+  ],
+  "presets": [{
+    "name": "PI · Steps + stats",
+    "blocks": [
+      { "type": "step", "settings": { "title": "Pick it", "text": "Choose your gear, colours and sizes for the whole team." } },
+      { "type": "step", "settings": { "title": "Brand it", "text": "Send your logo and numbers — we set up the print for you." } },
+      { "type": "step", "settings": { "title": "Prove it", "text": "Made, packed and shipped fast, ready for game day." } },
+      { "type": "stat", "settings": { "number": "500", "suffix": "+", "label": "Teams kitted out" } },
+      { "type": "stat", "settings": { "number": "48", "suffix": "h", "label": "Average dispatch" } },
+      { "type": "stat", "settings": { "number": "4.9", "suffix": "★", "label": "Customer rating" } },
+      { "type": "stat", "settings": { "number": "30", "suffix": "-day", "label": "Easy returns" } }
+    ]
+  }]
+}
+{% endschema %}

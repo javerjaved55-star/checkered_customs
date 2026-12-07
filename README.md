@@ -48,3 +48,7 @@ Forms post to `/api/inquiry`, which delivers them through the store's own Shopif
 npm install
 npm run dev
 ```
+
+## Shopify theme sections
+
+`shopify/` holds a separate set of Online Store 2.0 sections (hero, 3D gallery, paint-splash product showcase, shop the look, team kit builder…) that bring these interactive features into a regular Shopify theme, without the design studio. See `shopify/README.md`.

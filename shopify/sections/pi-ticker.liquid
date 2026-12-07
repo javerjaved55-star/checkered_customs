@@ -1,0 +1,46 @@
+{%- comment -%}
+  Prove It — tilted marquee. Pauses on hover; stops for reduced motion.
+{%- endcomment -%}
+{%- render 'pi-assets' -%}
+{%- liquid
+  assign s = section.settings
+  capture set
+    for block in section.blocks
+      echo '<span ' | append: block.shopify_attributes | append: '>' | append: block.settings.text | append: '</span><span class="pi-ticker__sep"></span>'
+    endfor
+  endcapture
+-%}
+<div class="pi pi-ticker{% if s.tilt %} pi-ticker--tilt{% endif %}{% if s.reverse %} pi-ticker--reverse{% endif %}"
+  style="--pi-bg: {{ s.bg }}; --pi-accent: {{ s.bg }}; --pi-ink: {{ s.fg }}; color: {{ s.fg }}; --speed: {{ s.speed }}s;">
+  <div class="pi-ticker__row">
+    {%- for k in (1..4) -%}
+      <div class="pi-ticker__set"{% if k > 1 %} aria-hidden="true"{% endif %}>{{ set }}</div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "PI · Ticker",
+  "tag": "div",
+  "settings": [
+    { "type": "range", "id": "speed", "label": "Loop time (lower is faster)", "min": 10, "max": 80, "step": 2, "unit": "s", "default": 30 },
+    { "type": "checkbox", "id": "tilt", "label": "Tilted", "default": true },
+    { "type": "checkbox", "id": "reverse", "label": "Run the other way", "default": false },
+    { "type": "color", "id": "bg", "label": "Band colour", "default": "#ff4d1a" },
+    { "type": "color", "id": "fg", "label": "Text colour", "default": "#0b0b0c" }
+  ],
+  "blocks": [
+    { "type": "item", "name": "Phrase", "settings": [{ "type": "text", "id": "text", "label": "Text", "default": "Free shipping over $75" }] }
+  ],
+  "presets": [{
+    "name": "PI · Ticker",
+    "blocks": [
+      { "type": "item", "settings": { "text": "Free shipping over $75" } },
+      { "type": "item", "settings": { "text": "Team pricing from 12 pieces" } },
+      { "type": "item", "settings": { "text": "Built to perform" } },
+      { "type": "item", "settings": { "text": "Easy 30-day returns" } }
+    ]
+  }]
+}
+{% endschema %}

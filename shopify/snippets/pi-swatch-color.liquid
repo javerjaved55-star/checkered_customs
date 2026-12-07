@@ -1,0 +1,33 @@
+{%- comment -%}
+  Prints a CSS colour for an option value: Shopify's own swatch colour when one is
+  set (Settings → Metafields / Category metafields), else a best guess from the name.
+  Usage: {% render 'pi-swatch-color', value: value %}
+{%- endcomment -%}
+{%- liquid
+  assign out = value.swatch.color | append: ''
+  if out == blank
+    assign h = value | append: '' | handleize
+    assign map = 'heather-grey:#9a9a9a|heather-gray:#9a9a9a|sport-grey:#9b9b9b|athletic-heather:#a7a7a7|dark-heather:#4a4a4f|charcoal:#3b3b3f|graphite:#4b4d52|ash:#cfcfcb|silver:#c0c0c0|black:#111111|jet-black:#0b0b0b|white:#ffffff|off-white:#f2efe6|natural:#efe7d6|cream:#f3ead3|sand:#d8c7a5|khaki:#bfae86|tan:#c8a47e|brown:#5b3a24|navy:#1d2740|true-navy:#1f2a48|midnight:#1b1f33|royal:#2550b0|royal-blue:#2550b0|carolina-blue:#7bafd4|light-blue:#a9cbe8|sky:#8ec5ea|columbia-blue:#9bc4e2|teal:#127c84|turquoise:#22b5bf|aqua:#3fc6cf|red:#c8102e|cardinal:#8c1d2c|scarlet:#c21a30|maroon:#5a1a26|burgundy:#5e1b2a|wine:#5a1d2c|pink:#f2a3c0|hot-pink:#e5397c|coral:#f26b5b|orange:#f26a21|safety-orange:#ff6a00|texas-orange:#bf5700|gold:#f2b51b|athletic-gold:#f2b51b|yellow:#f7d53b|safety-yellow:#e6f53a|neon-yellow:#e6f53a|lime:#b6e03b|neon-green:#5cf03a|kelly:#2a9d4a|kelly-green:#2a9d4a|green:#2e8b4e|forest:#244b34|forest-green:#244b34|dark-green:#1f3d2b|military-green:#5b6146|olive:#6b6b3a|army:#4b5320|camo:#6b6b4a|purple:#5c2d91|lavender:#b9a7d9|violet:#7f4fc2|mint:#a6e3c7|seafoam:#8fd3b6'
+    assign pairs = map | split: '|'
+    for pair in pairs
+      assign kv = pair | split: ':'
+      if h == kv[0]
+        assign out = kv[1]
+        break
+      endif
+    endfor
+    if out == blank
+      for pair in pairs
+        assign kv = pair | split: ':'
+        if h contains kv[0]
+          assign out = kv[1]
+          break
+        endif
+      endfor
+    endif
+    if out == blank
+      assign out = h | split: '-' | last | default: '#888888'
+    endif
+  endif
+  echo out
+-%}

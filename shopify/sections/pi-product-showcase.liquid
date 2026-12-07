@@ -1,0 +1,167 @@
+{%- comment -%}
+  Prove It — product showcase.
+  • Colour swatches change the photo with a paint splash: the new colour floods
+    out from the swatch you clicked, ink droplets fly, the new photo is revealed.
+  • Zoom lens on hover, thumbnail strip, sizes that grey out when sold out.
+  • A sticky "Add to cart" pill appears once the main button scrolls away.
+  Works as a featured-product section on any page, or as the main section of a
+  product template (leave "Product" empty there and it uses the current product).
+{%- endcomment -%}
+{%- render 'pi-assets' -%}
+{%- liquid
+  assign s = section.settings
+  assign p = s.product
+  assign is_main = false
+  if p == blank and product != blank
+    assign p = product
+    assign is_main = true
+  endif
+  capture ci
+    render 'pi-option-index', product: p, kind: 'color'
+  endcapture
+  assign ci = ci | strip
+  assign v0 = p.selected_or_first_available_variant
+  assign first_img = v0.featured_media | default: p.featured_media
+-%}
+<section class="pi pi-pad" data-pi-pdp style="--pi-bg: {{ s.bg }}; --pi-fg: {{ s.fg }}; --pi-accent: {{ s.accent }}; overflow: visible;">
+  <div class="pi-wrap">
+    {%- if p == blank -%}
+      <p class="pi-lead">Choose a product for this section in the theme editor.</p>
+    {%- else -%}
+    <div class="pi-pdp">
+      <div>
+        <div class="pi-pdp__frame">
+          <div class="pi-pdp__layer" data-src="{{ first_img | image_url: width: 1400 }}">
+            {%- if first_img -%}
+              {{ first_img | image_url: width: 1400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 990px) 55vw, 100vw', widths: '600,900,1200,1400', alt: p.title }}
+            {%- else -%}
+              {{ 'apparel-1' | placeholder_svg_tag }}
+            {%- endif -%}
+          </div>
+          <span class="pi-lens" aria-hidden="true"></span>
+        </div>
+        {%- assign images = p.media | where: 'media_type', 'image' -%}
+        {%- if images.size > 1 -%}
+          <div class="pi-pdp__thumbs">
+            {%- for m in images limit: 10 -%}
+              {%- assign big = m | image_url: width: 1400 -%}
+              <button type="button" class="pi-pdp__thumb{% if m.id == first_img.id %} is-on{% endif %}" data-src="{{ big }}" aria-label="Show photo {{ forloop.index }}">
+                {{ m | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="pi-pdp__info">
+        {%- if s.show_vendor -%}<p class="pi-pdp__vendor">{{ p.vendor }}</p>{%- endif -%}
+        {%- if is_main -%}<h1 class="pi-pdp__title">{{ p.title }}</h1>{%- else -%}<h2 class="pi-pdp__title"><a href="{{ p.url }}">{{ p.title }}</a></h2>{%- endif -%}
+        <div class="pi-price pi-pdp__price" data-pi-price>
+          <span>{{ v0.price | money }}</span>{% if v0.compare_at_price > v0.price %}<s>{{ v0.compare_at_price | money }}</s>{% endif %}
+        </div>
+
+        {%- unless p.has_only_default_variant -%}
+          {%- for option in p.options_with_values -%}
+            {%- assign oi = forloop.index0 -%}
+            {%- assign oi_s = oi | append: '' -%}
+            <fieldset class="pi-pdp__opt">
+              <legend>{{ option.name }} <b data-pi-opt-label="{{ oi }}">{{ option.selected_value }}</b></legend>
+              {%- if oi_s == ci -%}
+                <div class="pi-swatches pi-swatches--lg">
+                  {%- for value in option.values -%}
+                    {%- assign vname = value.name | default: value -%}
+                    {%- capture hex -%}{% render 'pi-swatch-color', value: value %}{%- endcapture -%}
+                    <button type="button" class="pi-swatch" data-pi-opt="{{ oi }}" data-value="{{ vname | escape }}" data-hex="{{ hex | strip }}" title="{{ vname | escape }}" aria-label="{{ option.name | escape }}: {{ vname | escape }}">
+                      <span style="--sw: {% if value.swatch.image %}url({{ value.swatch.image | image_url: width: 80 }}){% else %}{{ hex | strip }}{% endif %}"></span>
+                    </button>
+                  {%- endfor -%}
+                </div>
+              {%- else -%}
+                <div class="pi-pdp__chips">
+                  {%- for value in option.values -%}
+                    {%- assign vname = value.name | default: value -%}
+                    <button type="button" class="pi-chip" data-pi-opt="{{ oi }}" data-value="{{ vname | escape }}">{{ vname }}</button>
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+            </fieldset>
+          {%- endfor -%}
+        {%- endunless -%}
+
+        <form action="{{ routes.cart_add_url }}" method="post" data-pi-buy>
+          <input type="hidden" name="id" value="{{ v0.id }}">
+          <div class="pi-pdp__buy">
+            <div class="pi-qty">
+              <button type="button" data-pi-step="-1" aria-label="Less">−</button>
+              <input type="number" name="quantity" value="1" min="1" aria-label="Quantity">
+              <button type="button" data-pi-step="1" aria-label="More">+</button>
+            </div>
+            <button type="submit" class="pi-btn" style="flex:1" data-pi-add{% unless v0.available %} disabled{% endunless %}>
+              <span class="pi-spin"></span><span>{% if v0.available %}{{ s.add_label }}{% else %}Sold out{% endif %}</span>
+            </button>
+          </div>
+        </form>
+
+        {%- assign perks = s.perks | newline_to_br | split: '<br />' -%}
+        {%- if s.perks != blank -%}
+          <ul class="pi-pdp__perks">{%- for perk in perks -%}{%- assign t = perk | strip -%}{%- if t != blank -%}<li>{{ t }}</li>{%- endif -%}{%- endfor -%}</ul>
+        {%- endif -%}
+
+        {%- if s.show_description and p.description != blank -%}
+          <div class="pi-pdp__desc">{{ p.description }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- if s.sticky -%}
+      <div class="pi-sticky-buy" aria-hidden="true">
+        {{ first_img | image_url: width: 120 | image_tag: alt: '' }}
+        <div class="pi-sticky-buy__t">{{ p.title }}<small>{{ v0.title }} · {{ v0.price | money }}</small></div>
+        <button type="button" class="pi-btn" tabindex="-1"><span class="pi-spin"></span><span>{{ s.add_label }}</span></button>
+      </div>
+    {%- endif -%}
+
+    <script type="application/json" data-pi-product>
+      {
+        "title": {{ p.title | json }},
+        "image": {{ first_img | image_url: width: 1400 | json }},
+        "current": {{ v0.id }},
+        "isMain": {{ is_main }},
+        "labels": { "add": {{ s.add_label | json }}, "soldout": "Sold out", "unavailable": "Unavailable" },
+        "variants": [
+          {%- for v in p.variants -%}
+            {
+              "id": {{ v.id }},
+              "title": {{ v.title | json }},
+              "available": {{ v.available | json }},
+              "price": {{ v.price }},
+              "compare": {{ v.compare_at_price | default: 0 }},
+              "options": {{ v.options | json }},
+              "image": {% if v.featured_media %}{{ v.featured_media | image_url: width: 1400 | json }}{% else %}null{% endif %}
+            }{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ]
+      }
+    </script>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PI · Product showcase",
+  "tag": "div",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product", "info": "Leave empty on a product template to use the current product." },
+    { "type": "text", "id": "add_label", "label": "Button label", "default": "Add to cart" },
+    { "type": "checkbox", "id": "show_vendor", "label": "Show brand", "default": true },
+    { "type": "checkbox", "id": "show_description", "label": "Show description", "default": true },
+    { "type": "checkbox", "id": "sticky", "label": "Sticky add-to-cart pill", "default": true },
+    { "type": "textarea", "id": "perks", "label": "Perks (one per line)", "default": "Free shipping over $75\nSweat-wicking, 4-way stretch\nEasy 30-day returns" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#0b0b0c" },
+    { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#ff4d1a" }
+  ],
+  "presets": [{ "name": "PI · Product showcase" }]
+}
+{% endschema %}

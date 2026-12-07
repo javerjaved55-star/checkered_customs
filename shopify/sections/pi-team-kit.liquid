@@ -1,0 +1,148 @@
+{%- comment -%}
+  Prove It — team kit builder.
+  Shoppers set how many players they have, pick a colour for each item (paint
+  splash), tap "Fill for N players" to spread sizes in a typical team mix, or type
+  sizes in. A live summary totals pieces and price, a meter shows progress to your
+  team-pricing threshold, and one button adds the whole kit to the cart (each line
+  tagged with a shared Kit ID so you can spot it on the order). Confetti included.
+{%- endcomment -%}
+{%- render 'pi-assets' -%}
+{%- assign s = section.settings -%}
+<section class="pi pi-pad" data-pi-kit style="--pi-bg: {{ s.bg }}; --pi-fg: {{ s.fg }}; --pi-accent: {{ s.accent }}; overflow: visible;">
+  <div class="pi-wrap">
+    <div class="pi-head">
+      <div>
+        {%- if s.kicker != blank -%}<p class="pi-kicker">{{ s.kicker }}</p>{%- endif -%}
+        <h2 class="pi-h2">{{ s.title }}</h2>
+        {%- if s.text != blank -%}<div class="pi-lead">{{ s.text }}</div>{%- endif -%}
+      </div>
+    </div>
+
+    <div class="pi-kit">
+      <div>
+        <div class="pi-kit__people">
+          <label for="pi-people-{{ section.id }}" style="font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase">Players</label>
+          <input id="pi-people-{{ section.id }}" type="range" min="1" max="{{ s.max_people }}" value="{{ s.people }}" data-pi-people>
+          <output data-pi-people-out>{{ s.people }}</output>
+          <button type="button" class="pi-btn pi-btn--ghost" data-pi-kit-fill-all>Fill whole kit</button>
+        </div>
+
+        {%- for block in section.blocks -%}
+          {%- assign p = block.settings.product -%}
+          {%- if p -%}
+            {%- capture ci -%}{% render 'pi-option-index', product: p, kind: 'color' %}{%- endcapture -%}
+            {%- capture si -%}{% render 'pi-option-index', product: p, kind: 'size' %}{%- endcapture -%}
+            {%- assign ci = ci | strip -%}
+            {%- assign si = si | strip -%}
+            <div class="pi-kit__item" {{ block.shopify_attributes }}>
+              <div class="pi-kit__img">
+                {{ p.featured_media | image_url: width: 600 | image_tag: loading: 'lazy', alt: p.title }}
+              </div>
+              <div>
+                <div class="pi-kit__row">
+                  <div>
+                    <h3 class="pi-kit__name">{{ block.settings.label | default: p.title }}</h3>
+                    <div class="pi-price" style="margin-top:4px">{{ p.price | money }} <span style="font-weight:400;opacity:.6" data-pi-kit-color></span></div>
+                  </div>
+                  <button type="button" class="pi-kit__fill">Fill for players →</button>
+                </div>
+                {%- if ci != 'null' -%}
+                  {%- assign ci_num = ci | plus: 0 -%}
+                  <div class="pi-swatches" style="margin-top:10px">
+                    {%- for value in p.options_with_values[ci_num].values -%}
+                      {%- liquid
+                        assign vname = value.name | default: value
+                        assign img_url = ''
+                        for v in p.variants
+                          if v.options[ci_num] == vname and v.featured_media
+                            assign img_url = v.featured_media | image_url: width: 600
+                            break
+                          endif
+                        endfor
+                      -%}
+                      {%- capture hex -%}{% render 'pi-swatch-color', value: value %}{%- endcapture -%}
+                      <button type="button" class="pi-swatch" title="{{ vname | escape }}" aria-label="{{ vname | escape }}" data-value="{{ vname | escape }}" data-hex="{{ hex | strip }}"{% if img_url != '' %} data-image="{{ img_url }}"{% endif %}>
+                        <span style="--sw: {{ hex | strip }}"></span>
+                      </button>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+                <div class="pi-kit__sizes"></div>
+              </div>
+              <script type="application/json" data-pi-kit-product>
+                {
+                  "t": {{ block.settings.label | default: p.title | json }},
+                  "ci": {{ ci }},
+                  "si": {{ si }},
+                  "variants": [
+                    {%- for v in p.variants -%}
+                      {"id": {{ v.id }}, "a": {{ v.available | json }}, "p": {{ v.price }}, "o": {{ v.options | json }}}{% unless forloop.last %},{% endunless %}
+                    {%- endfor -%}
+                  ]
+                }
+              </script>
+            </div>
+          {%- else -%}
+            <div class="pi-kit__item" {{ block.shopify_attributes }}><p class="pi-lead" style="margin:0">Choose a product for this kit item.</p></div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      <aside class="pi-kit__sum" aria-live="polite">
+        <p class="pi-kicker" style="margin:0">{{ s.kit_name }}</p>
+        <div class="pi-kit__lines"></div>
+        <div class="pi-kit__total"><small><span data-pi-kit-pieces>0</span> pieces</small><span data-pi-kit-total>{{ 0 | money }}</span></div>
+        {%- if s.goal > 0 -%}
+          <div class="pi-kit__meter"><i></i></div>
+          <p class="pi-kit__tier"></p>
+        {%- endif -%}
+        <button type="button" class="pi-btn pi-btn--block" data-pi-kit-add disabled style="margin-top:12px"><span class="pi-spin"></span><span>{{ s.add_label }}</span></button>
+        <p class="pi-kit__msg" role="alert"></p>
+        {%- if s.note != blank -%}<div style="font-size:13px;opacity:.6">{{ s.note }}</div>{%- endif -%}
+      </aside>
+    </div>
+  </div>
+  <script type="application/json" data-pi-kit-config>
+    {
+      "kitName": {{ s.kit_name | json }},
+      "goal": {{ s.goal }},
+      "tierTodo": {{ s.tier_todo | json }},
+      "tierDone": {{ s.tier_done | json }},
+      "tagLines": {{ s.tag_lines | json }},
+      "emptyLabel": "Add sizes to build your kit",
+      "qtyLabel": "Qty"
+    }
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "PI · Team kit builder",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Small line", "default": "Team kit builder" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Build your squad's kit" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Set your roster, pick colours, and fill sizes for everyone in one tap.</p>" },
+    { "type": "text", "id": "kit_name", "label": "Kit name", "default": "Team kit" },
+    { "type": "range", "id": "people", "label": "Starting number of players", "min": 1, "max": 60, "step": 1, "default": 12 },
+    { "type": "range", "id": "max_people", "label": "Most players", "min": 10, "max": 100, "step": 5, "default": 50 },
+    { "type": "number", "id": "goal", "label": "Team-pricing threshold (pieces, 0 to hide)", "default": 24, "info": "Pair this with an automatic quantity discount in Shopify → Discounts." },
+    { "type": "text", "id": "tier_todo", "label": "Meter text before the threshold ([n] = pieces left)", "default": "[n] more pieces to unlock team pricing" },
+    { "type": "text", "id": "tier_done", "label": "Meter text after the threshold", "default": "Team pricing unlocked — applied at checkout" },
+    { "type": "checkbox", "id": "tag_lines", "label": "Tag cart lines with a Kit ID", "default": true },
+    { "type": "text", "id": "add_label", "label": "Button label", "default": "Add kit to cart" },
+    { "type": "richtext", "id": "note", "label": "Small print", "default": "<p>Need logos or numbers? Add a note at checkout and we'll be in touch.</p>" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#0b0b0c" },
+    { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#ff4d1a" }
+  ],
+  "blocks": [
+    { "type": "item", "name": "Kit item", "settings": [
+      { "type": "product", "id": "product", "label": "Product" },
+      { "type": "text", "id": "label", "label": "Name in the kit (optional)", "info": "e.g. Home jersey, Training short" }
+    ] }
+  ],
+  "max_blocks": 6,
+  "presets": [{ "name": "PI · Team kit builder", "blocks": [{ "type": "item" }, { "type": "item" }, { "type": "item" }] }]
+}
+{% endschema %}

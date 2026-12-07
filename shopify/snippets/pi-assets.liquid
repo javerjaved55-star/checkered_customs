@@ -1,0 +1,10 @@
+{%- comment -%}
+  Loads the shared Prove It styles + script. Every pi-* section renders this;
+  the browser caches the files and the script guards against running twice.
+{%- endcomment -%}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+{{ 'proveit.css' | asset_url | stylesheet_tag }}
+<script>window.PI_MONEY = window.PI_MONEY || {{ shop.money_format | json }};</script>
+<script src="{{ 'proveit.js' | asset_url }}" defer="defer"></script>

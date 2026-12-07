@@ -1,0 +1,72 @@
+{%- comment -%}
+  Prove It — product grid with collection tabs (e.g. New / Best sellers / Sale).
+  Cards tilt, preview colours on hover and have quick add.
+{%- endcomment -%}
+{%- render 'pi-assets' -%}
+{%- assign s = section.settings -%}
+<section class="pi pi-pad" style="--pi-bg: {{ s.bg }}; --pi-fg: {{ s.fg }}; --pi-accent: {{ s.accent }}; --cols: {{ s.cols }};" data-pi-tabs>
+  <div class="pi-wrap">
+    <div class="pi-head">
+      <div>
+        {%- if s.kicker != blank -%}<p class="pi-kicker">{{ s.kicker }}</p>{%- endif -%}
+        <h2 class="pi-h2">{{ s.title }}</h2>
+      </div>
+      {%- if section.blocks.size > 1 -%}
+        <div class="pi-tabs" role="tablist" style="margin:0">
+          {%- for block in section.blocks -%}
+            <button type="button" role="tab" class="pi-chip{% if forloop.first %} is-on{% endif %}" aria-selected="{{ forloop.first }}" aria-controls="pi-tab-{{ block.id }}" {{ block.shopify_attributes }}>
+              {{ block.settings.label | default: block.settings.collection.title }}
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- for block in section.blocks -%}
+      {%- assign col = block.settings.collection | default: collections.all -%}
+      <div class="pi-panel" id="pi-tab-{{ block.id }}" role="tabpanel"{% unless forloop.first %} hidden{% endunless %}>
+        <div class="pi-grid">
+          {%- for product in col.products limit: s.limit -%}
+            <div style="--i: {{ forloop.index0 }}">{%- render 'pi-product-card', product: product, quick_add: s.quick_add -%}</div>
+          {%- endfor -%}
+        </div>
+        <div style="margin-top: 44px; text-align: center;">
+          <a href="{{ col.url }}" class="pi-btn pi-btn--ghost" data-pi-magnet>{{ s.link_label }} {{ block.settings.label | default: col.title }} <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PI · Product tabs",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Small line", "default": "Fresh off the line" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Gear up" },
+    { "type": "range", "id": "limit", "label": "Products per tab", "min": 2, "max": 24, "step": 1, "default": 8 },
+    { "type": "range", "id": "cols", "label": "Columns on desktop", "min": 2, "max": 5, "step": 1, "default": 4 },
+    { "type": "checkbox", "id": "quick_add", "label": "Quick add on cards", "default": true },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Shop all" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#0b0b0c" },
+    { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#ff4d1a" }
+  ],
+  "blocks": [
+    { "type": "tab", "name": "Tab", "settings": [
+      { "type": "text", "id": "label", "label": "Tab label" },
+      { "type": "collection", "id": "collection", "label": "Collection" }
+    ] }
+  ],
+  "max_blocks": 6,
+  "presets": [{
+    "name": "PI · Product tabs",
+    "blocks": [
+      { "type": "tab", "settings": { "label": "New" } },
+      { "type": "tab", "settings": { "label": "Best sellers" } },
+      { "type": "tab", "settings": { "label": "Sale" } }
+    ]
+  }]
+}
+{% endschema %}

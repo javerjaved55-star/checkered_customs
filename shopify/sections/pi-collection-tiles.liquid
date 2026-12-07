@@ -1,0 +1,80 @@
+{%- comment -%}
+  Prove It — bento collection tiles. Each tile can be normal, wide or tall,
+  use the collection photo or its own photo/video, and shows a product count.
+{%- endcomment -%}
+{%- render 'pi-assets' -%}
+{%- assign s = section.settings -%}
+<section class="pi pi-pad" style="--pi-bg: {{ s.bg }}; --pi-fg: {{ s.fg }}; --pi-accent: {{ s.accent }};">
+  <div class="pi-wrap">
+    <div class="pi-head">
+      <div>
+        {%- if s.kicker != blank -%}<p class="pi-kicker">{{ s.kicker }}</p>{%- endif -%}
+        <h2 class="pi-h2">{{ s.title }}</h2>
+      </div>
+    </div>
+    <div class="pi-bento" data-pi-reveal>
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign c = block.settings.collection
+          assign name = block.settings.title | default: c.title | default: 'Collection'
+          assign url = block.settings.url | default: c.url | default: routes.all_products_collection_url
+          assign pic = block.settings.image | default: c.featured_image | default: c.products.first.featured_media
+        -%}
+        <a href="{{ url }}" class="pi-tile pi-tile--{{ block.settings.size }}" {{ block.shopify_attributes }}>
+          {%- if block.settings.video != blank -%}
+            {{ block.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false }}
+          {%- elsif pic -%}
+            {{ pic | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 50vw, 100vw', widths: '500,800,1100,1400', alt: '' }}
+          {%- else -%}
+            {{ 'collection-1' | placeholder_svg_tag }}
+          {%- endif -%}
+          <div class="pi-tile__body">
+            <h3 class="pi-tile__title">{{ name }} <span class="pi-tile__arrow" aria-hidden="true">→</span></h3>
+            {%- if s.show_count and c != blank -%}<span class="pi-tile__count">{{ c.products_count }}</span>{%- endif -%}
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PI · Collection tiles",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Small line", "default": "Shop by sport" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Pick your game" },
+    { "type": "checkbox", "id": "show_count", "label": "Show product count", "default": true },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#0b0b0c" },
+    { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#ff4d1a" }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "title", "label": "Title (optional)" },
+        { "type": "url", "id": "url", "label": "Link (optional)" },
+        { "type": "image_picker", "id": "image", "label": "Photo (optional)" },
+        { "type": "video", "id": "video", "label": "Video (optional)" },
+        { "type": "select", "id": "size", "label": "Size", "default": "normal", "options": [
+          { "value": "normal", "label": "Normal" }, { "value": "wide", "label": "Wide" }, { "value": "tall", "label": "Tall" }
+        ] }
+      ]
+    }
+  ],
+  "presets": [{
+    "name": "PI · Collection tiles",
+    "blocks": [
+      { "type": "tile", "settings": { "title": "Training", "size": "wide" } },
+      { "type": "tile", "settings": { "title": "Running" } },
+      { "type": "tile", "settings": { "title": "Basketball", "size": "tall" } },
+      { "type": "tile", "settings": { "title": "Team gear" } },
+      { "type": "tile", "settings": { "title": "Accessories", "size": "wide" } }
+    ]
+  }]
+}
+{% endschema %}

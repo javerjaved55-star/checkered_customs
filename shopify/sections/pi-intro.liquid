@@ -1,0 +1,68 @@
+{%- comment -%}
+  Prove It — intro + page race bar.
+  First visit in a browser session: logo spins in, the name drops letter by letter,
+  a start bar fills, then the screen breaks into tiles. Pure CSS, so it clears even
+  if scripts are slow. Every internal link click then runs a sprint bar along the top.
+  Put this section in the Header group (or at the top of the home page).
+{%- endcomment -%}
+{%- render 'pi-assets' -%}
+<div class="pi-race" aria-hidden="true"{% unless section.settings.race %} hidden{% endunless %} style="--pi-accent: {{ section.settings.accent }};"><i></i><b></b></div>
+
+{%- liquid
+  assign show = section.settings.intro
+  if section.settings.home_only and template.name != 'index'
+    assign show = false
+  endif
+  if request.design_mode and section.settings.preview_in_editor == false
+    assign show = false
+  endif
+-%}
+{%- if show -%}
+  <script>try{if(sessionStorage.getItem("pi-intro"))document.documentElement.classList.add("pi-intro-seen");else sessionStorage.setItem("pi-intro","1")}catch(e){}</script>
+  <div class="pi-intro" aria-hidden="true" style="--pi-accent: {{ section.settings.accent }}; --pi-ink: {{ section.settings.bg }};">
+    <div class="pi-intro__tiles">
+      {%- for i in (0..47) -%}
+        {%- assign col = i | modulo: 8 -%}
+        {%- assign row = i | divided_by: 8 -%}
+        <span style="--d: {{ col | plus: row }}"></span>
+      {%- endfor -%}
+    </div>
+    <div class="pi-intro__core">
+      {%- if section.settings.logo -%}
+        {{ section.settings.logo | image_url: width: 240 | image_tag: class: 'pi-intro__logo', alt: '' }}
+      {%- endif -%}
+      {%- assign word = section.settings.word | default: shop.name -%}
+      <p class="pi-intro__word">
+        {%- assign chars = word | split: '' -%}
+        {%- for c in chars -%}<span style="--base: 380ms; --d: {{ forloop.index0 }}">{{ c }}</span>{%- endfor -%}
+      </p>
+      {%- if section.settings.sub != blank -%}
+        <p class="pi-intro__sub">
+          {%- assign chars = section.settings.sub | split: '' -%}
+          {%- for c in chars -%}<span style="--base: 700ms; --d: {{ forloop.index0 }}">{{ c }}</span>{%- endfor -%}
+        </p>
+      {%- endif -%}
+      <div class="pi-intro__bar"><i></i></div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "PI · Intro + race bar",
+  "tag": "div",
+  "class": "pi-intro-section",
+  "settings": [
+    { "type": "checkbox", "id": "intro", "label": "Show intro on first visit", "default": true },
+    { "type": "checkbox", "id": "home_only", "label": "Only on the home page", "default": true },
+    { "type": "checkbox", "id": "preview_in_editor", "label": "Play intro inside the theme editor", "default": false },
+    { "type": "image_picker", "id": "logo", "label": "Logo (white or light version works best)" },
+    { "type": "text", "id": "word", "label": "Big word", "default": "PROVE IT" },
+    { "type": "text", "id": "sub", "label": "Small line", "default": "SPORTSWEAR" },
+    { "type": "checkbox", "id": "race", "label": "Sprint bar on page changes", "default": true },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#0b0b0c" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#ff4d1a" }
+  ],
+  "presets": [{ "name": "PI · Intro + race bar" }]
+}
+{% endschema %}

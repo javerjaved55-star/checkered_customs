@@ -1,0 +1,109 @@
+{%- comment -%}
+  Prove It product card: 3D tilt with a light glare, second photo on hover,
+  colour swatches that preview each colour's photo, and a quick-add size picker.
+  Params:
+    product     (required)
+    quick_add   (boolean, default true)
+    eager       (boolean) load the photo right away
+    max_swatches (number, default 6)
+    sizes       (string) image sizes attribute
+{%- endcomment -%}
+{%- liquid
+  assign quick_add = quick_add | default: true, allow_false: true
+  assign max_swatches = max_swatches | default: 6
+  assign sizes = sizes | default: '(min-width: 990px) 25vw, 50vw'
+  capture ci
+    render 'pi-option-index', product: product, kind: 'color'
+  endcapture
+  capture si
+    render 'pi-option-index', product: product, kind: 'size'
+  endcapture
+  assign ci = ci | strip
+  assign si = si | strip
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+  assign title_alt = product.title | escape
+  assign main = product.featured_media
+  assign alt_media = product.media[1]
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+-%}
+<article class="pi-card{% if alt_media %} has-alt{% endif %}" data-pi-card>
+  <div class="pi-card__tilt">
+    <div class="pi-card__top">
+    <a href="{{ product.url }}" class="pi-card__media" aria-label="{{ product.title | escape }}">
+      {%- if main -%}
+        {{ main | image_url: width: 900 | image_tag: class: 'pi-card__main', loading: loading, sizes: sizes, widths: '360,540,720,900', alt: title_alt }}
+        {%- if alt_media -%}
+          {{ alt_media | image_url: width: 900 | image_tag: class: 'pi-card__alt', loading: 'lazy', sizes: sizes, widths: '360,540,720,900', alt: '' }}
+        {%- endif -%}
+      {%- else -%}
+        {{ 'apparel-1' | placeholder_svg_tag: 'pi-card__main' }}
+      {%- endif -%}
+      <span class="pi-glare" aria-hidden="true"></span>
+      {%- if product.available == false -%}
+        <span class="pi-tag">Sold out</span>
+      {%- elsif on_sale -%}
+        <span class="pi-tag pi-tag--sale">Sale</span>
+      {%- elsif product.vendor != blank and product.vendor != shop.name -%}
+        <span class="pi-tag">{{ product.vendor }}</span>
+      {%- endif -%}
+    </a>
+
+    {%- if quick_add and product.available -%}
+      <div class="pi-quick" data-pi-quick data-add-label="Quick add" data-sold-label="Sold out">
+        {%- if si != 'null' -%}<p class="pi-quick__label">Quick add · pick a size</p>{%- endif -%}
+        <div class="pi-quick__sizes"></div>
+      </div>
+    {%- endif -%}
+    </div>
+
+    <div class="pi-card__body">
+      <h3 class="pi-card__title"><a href="{{ product.url }}">{{ product.title }}</a></h3>
+      <div class="pi-price{% if on_sale %} pi-price--sale{% endif %}">
+        <span>{% if product.price_varies %}From {% endif %}{{ product.price | money }}</span>
+        {%- if on_sale -%}<s>{{ product.compare_at_price | money }}</s>{%- endif -%}
+      </div>
+      {%- if ci != 'null' -%}
+        {%- assign ci_num = ci | plus: 0 -%}
+        {%- assign color_option = product.options_with_values[ci_num] -%}
+        <div class="pi-swatches">
+          {%- for value in color_option.values limit: max_swatches -%}
+            {%- liquid
+              assign vname = value.name | default: value
+              assign img_url = ''
+              for v in product.variants
+                if v.options[ci_num] == vname and v.featured_media
+                  assign img_url = v.featured_media | image_url: width: 900
+                  break
+                endif
+              endfor
+            -%}
+            <button type="button" class="pi-swatch" title="{{ vname | escape }}" aria-label="{{ vname | escape }}" data-value="{{ vname | escape }}" {% if img_url != '' %}data-image="{{ img_url }}"{% endif %}>
+              <span style="--sw: {% if value.swatch.image %}url({{ value.swatch.image | image_url: width: 60 }}){% else %}{% render 'pi-swatch-color', value: value %}{% endif %}"></span>
+            </button>
+          {%- endfor -%}
+          {%- if color_option.values.size > max_swatches -%}
+            <span class="pi-more">+{{ color_option.values.size | minus: max_swatches }}</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+  <script type="application/json" data-pi-variants>
+    {
+      "t": {{ product.title | json }},
+      "ci": {{ ci }},
+      "si": {{ si }},
+      "v": [
+        {%- for v in product.variants -%}
+          {"id": {{ v.id }}, "a": {{ v.available | json }}, "p": {{ v.price }}, "o": {{ v.options | json }}}{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+</article>

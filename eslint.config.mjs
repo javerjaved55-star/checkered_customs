@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Shopify theme files (plain browser script, not part of the Next.js app)
+    "shopify/**",
   ]),
 ]);
 
