@@ -1,7 +1,7 @@
 {%- comment -%}
   Prove It — team kit builder.
-  Shoppers set how many players they have, pick a colour for each item (paint
-  splash), tap "Fill for N players" to spread sizes in a typical team mix, or type
+  Shoppers set how many people they are kitting out, pick a colour for each item (paint
+  splash), tap "Fill for the squad" to spread sizes in a typical team mix, or type
   sizes in. A live summary totals pieces and price, a meter shows progress to your
   team-pricing threshold, and one button adds the whole kit to the cart (each line
   tagged with a shared Kit ID so you can spot it on the order). Confetti included.
@@ -21,7 +21,7 @@
     <div class="pi-kit">
       <div>
         <div class="pi-kit__people">
-          <label for="pi-people-{{ section.id }}" style="font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase">Players</label>
+          <label for="pi-people-{{ section.id }}" style="font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase">{{ s.people_label }}</label>
           <input id="pi-people-{{ section.id }}" type="range" min="1" max="{{ s.max_people }}" value="{{ s.people }}" data-pi-people>
           <output data-pi-people-out>{{ s.people }}</output>
           <button type="button" class="pi-btn pi-btn--ghost" data-pi-kit-fill-all>Fill whole kit</button>
@@ -44,7 +44,7 @@
                     <h3 class="pi-kit__name">{{ block.settings.label | default: p.title }}</h3>
                     <div class="pi-price" style="margin-top:4px">{{ p.price | money }} <span style="font-weight:400;opacity:.6" data-pi-kit-color></span></div>
                   </div>
-                  <button type="button" class="pi-kit__fill">Fill for players →</button>
+                  <button type="button" class="pi-kit__fill">{{ s.fill_label }} →</button>
                 </div>
                 {%- if ci != 'null' -%}
                   {%- assign ci_num = ci | plus: 0 -%}
@@ -60,9 +60,10 @@
                           endif
                         endfor
                       -%}
-                      {%- capture hex -%}{% render 'pi-swatch-color', value: value %}{%- endcapture -%}
+                      {%- capture hex -%}{% render 'pi-swatch-color', value: value, solid: true %}{%- endcapture -%}
+                      {%- capture bg -%}{% render 'pi-swatch-color', value: value %}{%- endcapture -%}
                       <button type="button" class="pi-swatch" title="{{ vname | escape }}" aria-label="{{ vname | escape }}" data-value="{{ vname | escape }}" data-hex="{{ hex | strip }}"{% if img_url != '' %} data-image="{{ img_url }}"{% endif %}>
-                        <span style="--sw: {{ hex | strip }}"></span>
+                        <span style="--sw: {{ bg | strip }}"></span>
                       </button>
                     {%- endfor -%}
                   </div>
@@ -120,21 +121,23 @@
   "name": "PI · Team kit builder",
   "tag": "div",
   "settings": [
-    { "type": "text", "id": "kicker", "label": "Small line", "default": "Team kit builder" },
-    { "type": "text", "id": "title", "label": "Heading", "default": "Build your squad's kit" },
-    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Set your roster, pick colours, and fill sizes for everyone in one tap.</p>" },
-    { "type": "text", "id": "kit_name", "label": "Kit name", "default": "Team kit" },
-    { "type": "range", "id": "people", "label": "Starting number of players", "min": 1, "max": 60, "step": 1, "default": 12 },
-    { "type": "range", "id": "max_people", "label": "Most players", "min": 10, "max": 100, "step": 5, "default": 50 },
-    { "type": "number", "id": "goal", "label": "Team-pricing threshold (pieces, 0 to hide)", "default": 24, "info": "Pair this with an automatic quantity discount in Shopify → Discounts." },
+    { "type": "text", "id": "kicker", "label": "Small line", "default": "Squad orders" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Kit out the whole squad" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Set how many people, pick colours, and fill sizes for everyone in one tap.</p>" },
+    { "type": "text", "id": "kit_name", "label": "Kit name", "default": "Squad kit" },
+    { "type": "text", "id": "people_label", "label": "Headcount label", "default": "Squad size" },
+    { "type": "text", "id": "fill_label", "label": "Fill button", "default": "Fill for the squad" },
+    { "type": "range", "id": "people", "label": "Starting headcount", "min": 1, "max": 60, "step": 1, "default": 12 },
+    { "type": "range", "id": "max_people", "label": "Largest headcount", "min": 10, "max": 100, "step": 5, "default": 50 },
+    { "type": "number", "id": "goal", "label": "Team-pricing threshold (pieces, 0 to hide)", "default": 0, "info": "Only set this if you offer a quantity discount (Shopify → Discounts → Amount off products, minimum quantity)." },
     { "type": "text", "id": "tier_todo", "label": "Meter text before the threshold ([n] = pieces left)", "default": "[n] more pieces to unlock team pricing" },
     { "type": "text", "id": "tier_done", "label": "Meter text after the threshold", "default": "Team pricing unlocked — applied at checkout" },
     { "type": "checkbox", "id": "tag_lines", "label": "Tag cart lines with a Kit ID", "default": true },
     { "type": "text", "id": "add_label", "label": "Button label", "default": "Add kit to cart" },
-    { "type": "richtext", "id": "note", "label": "Small print", "default": "<p>Need logos or numbers? Add a note at checkout and we'll be in touch.</p>" },
+    { "type": "richtext", "id": "note", "label": "Small print" },
     { "type": "color", "id": "bg", "label": "Background", "default": "#0b0b0c" },
     { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
-    { "type": "color", "id": "accent", "label": "Accent", "default": "#ff4d1a" }
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#e11d2a" }
   ],
   "blocks": [
     { "type": "item", "name": "Kit item", "settings": [

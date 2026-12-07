@@ -4,7 +4,13 @@
   Each product can be added on its own, or the whole look in one go.
 {%- endcomment -%}
 {%- render 'pi-assets' -%}
-{%- assign s = section.settings -%}
+{%- liquid
+  assign s = section.settings
+  assign photo = s.image
+  if photo == blank
+    assign photo = section.blocks.first.settings.product.featured_media
+  endif
+-%}
 <section class="pi pi-pad" data-pi-look style="--pi-bg: {{ s.bg }}; --pi-fg: {{ s.fg }}; --pi-accent: {{ s.accent }};">
   <div class="pi-wrap">
     <div class="pi-head">
@@ -13,15 +19,16 @@
         <h2 class="pi-h2">{{ s.title }}</h2>
       </div>
     </div>
-    <div class="pi-look">
+    <div class="pi-look pi-look--{{ s.shape }}">
       <div class="pi-look__stage">
-        {%- if s.image -%}
-          {{ s.image | image_url: width: 2000 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 60vw, 100vw', widths: '700,1000,1400,2000', alt: s.title }}
+        {%- if photo -%}
+          {{ photo | image_url: width: 2000 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 60vw, 100vw', widths: '700,1000,1400,2000', alt: s.title }}
         {%- else -%}
           {{ 'lifestyle-1' | placeholder_svg_tag }}
         {%- endif -%}
         {%- for block in section.blocks -%}
-          <button type="button" class="pi-spot" style="left: {{ block.settings.x }}%; top: {{ block.settings.y }}%;" aria-label="{{ block.settings.product.title | default: 'Product' | escape }}" aria-expanded="false" {{ block.shopify_attributes }}></button>
+          {%- unless block.settings.on_photo -%}{%- continue -%}{%- endunless -%}
+          <button type="button" class="pi-spot" data-item="{{ forloop.index0 }}" style="left: {{ block.settings.x }}%; top: {{ block.settings.y }}%;" aria-label="{{ block.settings.product.title | default: 'Product' | escape }}" aria-expanded="false" {{ block.shopify_attributes }}></button>
         {%- endfor -%}
       </div>
 
@@ -30,7 +37,7 @@
           {%- for block in section.blocks -%}
             {%- assign p = block.settings.product -%}
             <div class="pi-look__item">
-              <span class="pi-look__n">{{ forloop.index }}</span>
+              {%- if block.settings.on_photo -%}<span class="pi-look__n">{{ forloop.index }}</span>{%- else -%}<span class="pi-look__n" title="Goes with it">+</span>{%- endif -%}
               {%- if p -%}
                 {{ p.featured_media | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}
                 <div style="min-width:0">
@@ -68,15 +75,19 @@
   "settings": [
     { "type": "text", "id": "kicker", "label": "Small line", "default": "Shop the look" },
     { "type": "text", "id": "title", "label": "Heading", "default": "Game-day fit" },
-    { "type": "image_picker", "id": "image", "label": "Lifestyle photo" },
+    { "type": "image_picker", "id": "image", "label": "Lifestyle photo", "info": "Empty: uses the first product's photo." },
+    { "type": "select", "id": "shape", "label": "Photo shape", "default": "portrait", "options": [
+      { "value": "portrait", "label": "Portrait" }, { "value": "landscape", "label": "Landscape" }
+    ] },
     { "type": "text", "id": "all_label", "label": "Add-all button", "default": "Add the whole look" },
     { "type": "color", "id": "bg", "label": "Background", "default": "#0b0b0c" },
     { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
-    { "type": "color", "id": "accent", "label": "Accent", "default": "#ff4d1a" }
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#e11d2a" }
   ],
   "blocks": [
     { "type": "spot", "name": "Hotspot", "settings": [
       { "type": "product", "id": "product", "label": "Product" },
+      { "type": "checkbox", "id": "on_photo", "label": "Show a hotspot on the photo", "default": true, "info": "Untick for items that go with the look but aren't in the photo." },
       { "type": "range", "id": "x", "label": "Left ↔ right", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
       { "type": "range", "id": "y", "label": "Top ↕ bottom", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 }
     ] }

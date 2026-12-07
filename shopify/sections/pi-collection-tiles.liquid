@@ -18,7 +18,7 @@
           assign c = block.settings.collection
           assign name = block.settings.title | default: c.title | default: 'Collection'
           assign url = block.settings.url | default: c.url | default: routes.all_products_collection_url
-          assign pic = block.settings.image | default: c.featured_image | default: c.products.first.featured_media
+          assign pic = block.settings.image | default: block.settings.photo_product.featured_media | default: c.featured_image | default: c.products.first.featured_media
         -%}
         <a href="{{ url }}" class="pi-tile pi-tile--{{ block.settings.size }}" {{ block.shopify_attributes }}>
           {%- if block.settings.video != blank -%}
@@ -43,12 +43,12 @@
   "name": "PI · Collection tiles",
   "tag": "div",
   "settings": [
-    { "type": "text", "id": "kicker", "label": "Small line", "default": "Shop by sport" },
-    { "type": "text", "id": "title", "label": "Heading", "default": "Pick your game" },
+    { "type": "text", "id": "kicker", "label": "Small line", "default": "Collections" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Shop the gear" },
     { "type": "checkbox", "id": "show_count", "label": "Show product count", "default": true },
     { "type": "color", "id": "bg", "label": "Background", "default": "#0b0b0c" },
     { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
-    { "type": "color", "id": "accent", "label": "Accent", "default": "#ff4d1a" }
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#e11d2a" }
   ],
   "blocks": [
     {
@@ -59,6 +59,7 @@
         { "type": "text", "id": "title", "label": "Title (optional)" },
         { "type": "url", "id": "url", "label": "Link (optional)" },
         { "type": "image_picker", "id": "image", "label": "Photo (optional)" },
+        { "type": "product", "id": "photo_product", "label": "…or use this product's photo" },
         { "type": "video", "id": "video", "label": "Video (optional)" },
         { "type": "select", "id": "size", "label": "Size", "default": "normal", "options": [
           { "value": "normal", "label": "Normal" }, { "value": "wide", "label": "Wide" }, { "value": "tall", "label": "Tall" }
@@ -69,11 +70,11 @@
   "presets": [{
     "name": "PI · Collection tiles",
     "blocks": [
-      { "type": "tile", "settings": { "title": "Training", "size": "wide" } },
-      { "type": "tile", "settings": { "title": "Running" } },
-      { "type": "tile", "settings": { "title": "Basketball", "size": "tall" } },
-      { "type": "tile", "settings": { "title": "Team gear" } },
-      { "type": "tile", "settings": { "title": "Accessories", "size": "wide" } }
+      { "type": "tile", "settings": { "title": "Men", "size": "wide" } },
+      { "type": "tile", "settings": { "title": "Women" } },
+      { "type": "tile", "settings": { "title": "Hoodies", "size": "tall" } },
+      { "type": "tile", "settings": { "title": "T-Shirts" } },
+      { "type": "tile", "settings": { "title": "Hats & Bags", "size": "wide" } }
     ]
   }]
 }

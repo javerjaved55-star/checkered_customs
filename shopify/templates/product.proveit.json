@@ -4,15 +4,15 @@
     "ticker": {
       "type": "pi-ticker",
       "blocks": {
-        "t1": { "type": "item", "settings": { "text": "Free shipping over $75" } },
-        "t2": { "type": "item", "settings": { "text": "Easy 30-day returns" } }
+        "t1": { "type": "item", "settings": { "text": "Prove it!" } },
+        "t2": { "type": "item", "settings": { "text": "Prove It! Sportswear" } }
       },
       "block_order": ["t1", "t2"],
       "settings": { "tilt": false }
     },
     "more": {
       "type": "pi-gallery-3d",
-      "settings": { "kicker": "Keep scrolling", "title": "You might also like" }
+      "settings": { "kicker": "Keep scrolling", "title": "Complete the fit" }
     }
   },
   "order": ["main", "ticker", "more"]

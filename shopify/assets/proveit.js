@@ -1,5 +1,5 @@
 /* =========================================================================
-   PROVE IT — interactive section pack
+   PROVE IT! — interactive section pack
    One small, dependency-free script for every pi-* section. Each feature
    starts from a data attribute, so a section works wherever it is placed,
    and it re-starts when the theme editor reloads a section.
@@ -87,8 +87,23 @@
         }
         document.dispatchEvent(new CustomEvent('pi:cart:added', { detail: { items: items, response: res } }));
         document.documentElement.dispatchEvent(new CustomEvent('cart:refresh', { bubbles: true }));
-        if (!opened) toast(opts.message || 'Added to cart', opts.image);
-        return res;
+        // Horizon (Shopify's 2025 theme): its cart icon, cart drawer and cart page all
+        // listen for a "cart:update" event carrying the fresh cart and its item count.
+        return fetch(root + 'cart.js', { headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.json(); })
+          .then(function (cart) {
+            var ev = new Event('cart:update', { bubbles: true });
+            ev.detail = { resource: cart, sourceId: 'proveit', data: { source: 'proveit', itemCount: cart.item_count, productId: String(items[0].id), didError: false } };
+            document.dispatchEvent(ev);
+            var hDrawer = document.querySelector('cart-drawer-component');
+            if (hDrawer && hDrawer.hasAttribute('auto-open') && typeof hDrawer.open === 'function') {
+              try { hDrawer.open(); opened = true; } catch (e) {}
+            }
+          }, function () {})
+          .then(function () {
+            if (!opened) toast(opts.message || 'Added to cart', opts.image);
+            return res;
+          });
       })
       .catch(function (err) {
         toast((err && (err.description || err.message)) || 'Could not add to cart', null, true);
@@ -398,6 +413,24 @@
     (im.decode ? im.decode() : Promise.resolve()).then(show, show);
   }
 
+  // A colour with no photo of its own: still splash its ink over the current photo.
+  function inkPulse(frame, splash) {
+    var layer = document.createElement('div');
+    layer.className = 'pi-ink-pulse';
+    layer.style.setProperty('--ox', splash.x + '%');
+    layer.style.setProperty('--oy', splash.y + '%');
+    layer.style.setProperty('--ink', splash.hex);
+    layer.innerHTML = '<span class="pi-ink-wave"></span>';
+    DROPS.forEach(function (d) {
+      var s = document.createElement('span');
+      s.className = 'pi-drop';
+      s.style.cssText = '--dx:' + d.x + 'px;--dy:' + d.y + 'px;--ds:' + d.s + ';animation-delay:' + d.t + 'ms';
+      layer.appendChild(s);
+    });
+    frame.insertBefore(layer, frame.querySelector('.pi-lens'));
+    setTimeout(function () { layer.remove(); }, 950);
+  }
+
   /* ---------- product showcase (works as a main product section too) ---------- */
   function initPdp(root) {
     $$(root, '[data-pi-pdp]').forEach(function (sec) {
@@ -411,6 +444,7 @@
       var btn = sec.querySelector('[data-pi-add]');
       var qty = sec.querySelector('.pi-qty input');
       var sticky = sec.querySelector('.pi-sticky-buy');
+      var note = sec.querySelector('[data-pi-nophoto]');
       var selected = (data.variants.filter(function (v) { return v.id === data.current; })[0] || data.variants[0]).options.slice();
 
       var findVariant = function () {
@@ -445,6 +479,8 @@
           sticky.querySelector('small').textContent = v.title + ' · ' + money(v.price);
           var sb = sticky.querySelector('button'); sb.disabled = !v.available;
         }
+        if (frame && !v.image && splash && !reduce) inkPulse(frame, splash);
+        if (note) note.hidden = !!v.image || !frame;
         if (v.image && frame) {
           paintSwap(frame, v.image, data.title, splash);
           $$(sec, '.pi-pdp__thumb').forEach(function (t) { t.classList.toggle('is-on', t.dataset.src === v.image); });
@@ -542,14 +578,23 @@
       var spots = $$(sec, '.pi-spot');
       var items = $$(sec, '.pi-look__item');
       var stage = sec.querySelector('.pi-look__stage');
+      // i = index in the product list; a spot names its item with data-item
+      // (items that aren't in the photo have no spot)
       var pick = function (i) {
-        spots.forEach(function (s, j) { s.classList.toggle('is-on', j === i); s.setAttribute('aria-expanded', j === i); });
+        var spot = null;
+        spots.forEach(function (s) {
+          var on = +s.dataset.item === i;
+          if (on) spot = s;
+          s.classList.toggle('is-on', on); s.setAttribute('aria-expanded', on);
+        });
         items.forEach(function (it, j) { it.classList.toggle('is-on', j === i); });
-        if (stage) stage.classList.toggle('is-focus', i >= 0);
-        if (i >= 0 && stage) stage.querySelector('img') && (stage.querySelector('img').style.transformOrigin = spots[i].style.left + ' ' + spots[i].style.top);
-        if (i >= 0 && window.innerWidth < 990) items[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+        if (stage) stage.classList.toggle('is-focus', !!spot);
+        var img = stage && stage.querySelector('img');
+        if (spot && img) img.style.transformOrigin = spot.style.left + ' ' + spot.style.top;
+        if (spot && window.innerWidth < 990) items[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
       };
-      spots.forEach(function (s, i) {
+      spots.forEach(function (s) {
+        var i = +s.dataset.item;
         s.addEventListener('click', function () { pick(s.classList.contains('is-on') ? -1 : i); });
         if (finePointer) s.addEventListener('pointerenter', function () { pick(i); });
       });
@@ -581,7 +626,7 @@
   /* ---------- team kit builder ---------- */
   function confetti(x, y) {
     if (reduce) return;
-    var colors = [getComputedStyle(document.documentElement).getPropertyValue('--pi-accent') || '#ff4d1a', '#fff', '#0b0b0c', '#d7ff3a'];
+    var colors = ['#e11d2a', '#ffffff', '#0b0b0c', '#1d2740'];
     for (var i = 0; i < 28; i++) {
       var c = document.createElement('span');
       c.className = 'pi-confetti';

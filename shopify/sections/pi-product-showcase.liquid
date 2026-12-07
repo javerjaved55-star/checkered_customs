@@ -70,9 +70,10 @@
                 <div class="pi-swatches pi-swatches--lg">
                   {%- for value in option.values -%}
                     {%- assign vname = value.name | default: value -%}
-                    {%- capture hex -%}{% render 'pi-swatch-color', value: value %}{%- endcapture -%}
+                    {%- capture hex -%}{% render 'pi-swatch-color', value: value, solid: true %}{%- endcapture -%}
+                    {%- capture bg -%}{% render 'pi-swatch-color', value: value %}{%- endcapture -%}
                     <button type="button" class="pi-swatch" data-pi-opt="{{ oi }}" data-value="{{ vname | escape }}" data-hex="{{ hex | strip }}" title="{{ vname | escape }}" aria-label="{{ option.name | escape }}: {{ vname | escape }}">
-                      <span style="--sw: {% if value.swatch.image %}url({{ value.swatch.image | image_url: width: 80 }}){% else %}{{ hex | strip }}{% endif %}"></span>
+                      <span style="--sw: {% if value.swatch.image %}url({{ value.swatch.image | image_url: width: 80 }}){% else %}{{ bg | strip }}{% endif %}"></span>
                     </button>
                   {%- endfor -%}
                 </div>
@@ -87,6 +88,8 @@
             </fieldset>
           {%- endfor -%}
         {%- endunless -%}
+
+        <p class="pi-nophoto" data-pi-nophoto hidden>{{ s.nophoto_label }}</p>
 
         <form action="{{ routes.cart_add_url }}" method="post" data-pi-buy>
           <input type="hidden" name="id" value="{{ v0.id }}">
@@ -154,13 +157,14 @@
   "settings": [
     { "type": "product", "id": "product", "label": "Product", "info": "Leave empty on a product template to use the current product." },
     { "type": "text", "id": "add_label", "label": "Button label", "default": "Add to cart" },
+    { "type": "text", "id": "nophoto_label", "label": "Note when a colour has no photo", "default": "Photo of this colour coming soon." },
     { "type": "checkbox", "id": "show_vendor", "label": "Show brand", "default": true },
     { "type": "checkbox", "id": "show_description", "label": "Show description", "default": true },
     { "type": "checkbox", "id": "sticky", "label": "Sticky add-to-cart pill", "default": true },
-    { "type": "textarea", "id": "perks", "label": "Perks (one per line)", "default": "Free shipping over $75\nSweat-wicking, 4-way stretch\nEasy 30-day returns" },
+    { "type": "textarea", "id": "perks", "label": "Perks (one per line)", "default": "Official Prove It! gear\nSecure checkout" },
     { "type": "color", "id": "bg", "label": "Background", "default": "#0b0b0c" },
     { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
-    { "type": "color", "id": "accent", "label": "Accent", "default": "#ff4d1a" }
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#e11d2a" }
   ],
   "presets": [{ "name": "PI · Product showcase" }]
 }
