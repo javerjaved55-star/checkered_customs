@@ -30,8 +30,12 @@ export default function ProductView({ p }: { p: ProductDetail }) {
   const variant = useMemo(() => p.variants.find((v) => v.options.every((o, i) => o === sel[i])) ?? first, [p.variants, sel, first]);
   const color = ci > -1 ? p.swatches.find((s) => s.name === sel[ci]) : undefined;
   const colorImage = color?.image ?? null;
-  const main = shot ?? colorImage ?? p.images[0] ?? null;
-  const thumbs = Array.from(new Set([colorImage, ...p.images].filter(Boolean) as string[]));
+  // Colours without their own photo show the first colour that has one, and say so.
+  const fallback = p.swatches.find((s) => s.image) ?? null;
+  const shownPhotos = color ? (p.colorPhotos[color.name]?.length ? p.colorPhotos[color.name] : fallback ? p.colorPhotos[fallback.name] ?? [] : []) : [];
+  const main = shot ?? colorImage ?? fallback?.image ?? p.images[0] ?? null;
+  const photoOf = color && !colorImage && fallback && fallback.name !== color.name ? fallback.name : null;
+  const thumbs = Array.from(new Set([...shownPhotos, ...p.images].filter(Boolean) as string[]));
   const apparel = p.kind === "apparel";
   const hasChoices = !(p.variants.length === 1 && first.title === "Default Title");
 
@@ -83,13 +87,16 @@ export default function ProductView({ p }: { p: ProductDetail }) {
         <div className="lg:sticky lg:top-24 lg:self-start">
           <div className="[perspective:1400px]" onPointerMove={tilt} onPointerLeave={untilt}>
             <ViewTransition name={`product-${p.handle}`} share="morph" default="none">
-            <div ref={stage} className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-paper shadow-[0_50px_100px_-40px_rgba(0,0,0,.9)]">
+            <div ref={stage} data-pdp-photo className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-paper shadow-[0_50px_100px_-40px_rgba(0,0,0,.9)]">
               <PaintSwap src={img(main, 1200)} splash={shot ? null : splash} alt={color ? `${p.title} in ${color.name}` : p.title} className="absolute inset-0" imgClassName="object-cover object-top" />
               {color && (
                 <span key={color.name} className="color-tag absolute bottom-4 left-4 z-10 flex items-center gap-2 rounded-full bg-ink/85 py-1.5 pl-1.5 pr-3 text-xs text-white">
                   <span className="h-5 w-5 rounded-full ring-1 ring-white/40" style={{ background: color.hex }} />
                   {color.name}
                 </span>
+              )}
+              {photoOf && (
+                <span className="absolute right-4 top-4 z-10 rounded-full bg-white/90 px-3 py-1.5 text-[11px] text-ink">No photo of this colour yet · showing {photoOf}</span>
               )}
             </div>
             </ViewTransition>
@@ -167,8 +174,8 @@ export default function ProductView({ p }: { p: ProductDetail }) {
               <>
                 <Link href={`/customize/${p.handle}`} className="btn-primary justify-center text-base">Customize it: add your logo →</Link>
                 <div className="grid grid-cols-2 gap-3">
-                  <a href={store.links.quickOrderFor(p.handle)} className="btn-ghost justify-center">Quick order</a>
-                  <a href={store.links.quoteFor(p.handle)} className="btn-ghost justify-center">Get a quote</a>
+                  <Link href="/wholesale" className="btn-ghost justify-center">Bulk & wholesale</Link>
+                  <Link href={store.links.quoteFor(p.handle)} className="btn-ghost justify-center">Get a quote</Link>
                 </div>
                 <p className="text-sm text-white/50">Drop your logo on it, drag it into place and see the exact price live.</p>
               </>
@@ -197,7 +204,7 @@ export default function ProductView({ p }: { p: ProductDetail }) {
                   {variant.available && (
                     <a href={checkoutLink([{ variantId: variant.id, qty, title: p.title, variantTitle: variant.title, notes }])} className="btn-ghost justify-center">Buy it now</a>
                   )}
-                  <a href={store.links.quoteFor(p.handle)} className="btn-ghost justify-center">Request a quote</a>
+                  <Link href={store.links.quoteFor(p.handle)} className="btn-ghost justify-center">Request a quote</Link>
                 </div>
               </>
             )}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useCart } from "./CartProvider";
 import { store } from "@/lib/config";
 
@@ -9,6 +10,17 @@ export default function Header() {
   const { count, setOpen } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [bump, setBump] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const pathname = usePathname();
+
+  // Close the menu after navigating.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- route changed
+    setMenu(false);
+  }, [pathname]);
+  useEffect(() => {
+    document.documentElement.style.overflow = menu ? "hidden" : "";
+  }, [menu]);
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40);
@@ -38,10 +50,11 @@ export default function Header() {
           <span className="whitespace-nowrap font-display text-base tracking-wide uppercase md:text-xl">{store.name}</span>
         </Link>
         <nav className="flex items-center gap-3 whitespace-nowrap text-xs uppercase tracking-[0.18em] md:gap-6 md:text-sm">
-          <Link href="/shop" className="hover:text-accent transition-colors">Shop</Link>
+          <Link href="/shop" className="hidden sm:inline hover:text-accent transition-colors">Shop</Link>
           <Link href="/customize" className="hidden md:inline hover:text-accent transition-colors">Design studio</Link>
-          <a href={store.links.bundles} className="hidden lg:inline hover:text-accent transition-colors">Bundles</a>
-          <a href={store.links.quote} className="hidden md:inline hover:text-accent transition-colors">Get a quote</a>
+          <Link href="/bundles" className="hidden lg:inline hover:text-accent transition-colors">Bundles</Link>
+          <Link href="/services" className="hidden xl:inline hover:text-accent transition-colors">Services</Link>
+          <Link href="/quote" className="hidden md:inline hover:text-accent transition-colors">Get a quote</Link>
           <button
             onClick={() => setOpen(true)}
             className={`relative flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 md:px-4 md:py-2 transition hover:border-accent hover:text-accent ${bump ? "scale-110" : ""}`}
@@ -52,8 +65,31 @@ export default function Header() {
               {count}
             </span>
           </button>
+          <button onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label={menu ? "Close menu" : "Open menu"} className="relative z-[70] grid h-9 w-9 place-items-center rounded-full border border-white/20 xl:hidden">
+            <span className={`absolute h-0.5 w-4 bg-current transition ${menu ? "rotate-45" : "-translate-y-1"}`} />
+            <span className={`absolute h-0.5 w-4 bg-current transition ${menu ? "-rotate-45" : "translate-y-1"}`} />
+          </button>
         </nav>
       </div>
+      {menu && (
+        <div className="fixed inset-0 z-[65] overflow-y-auto bg-ink/97 px-6 pb-10 pt-24 backdrop-blur-md xl:hidden">
+          <div className="checker-floor opacity-50" aria-hidden />
+          <nav className="relative grid gap-1">
+            {[
+              ["Shop", "/shop"], ["Design studio", "/customize"], ["Bundles", "/bundles"], ["Services", "/services"],
+              ["Brands", "/brands"], ["Contract printing", "/contract-printing"], ["Wholesale", "/wholesale"],
+              ["Get a quote", "/quote"], ["About", "/about"], ["Contact", "/contact"],
+            ].map(([label, href], i) => (
+              <Link key={href} href={href} className="rise font-display text-4xl uppercase leading-tight transition hover:text-accent sm:text-5xl" style={{ animationDelay: `${i * 35}ms` }}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <p className="rise relative mt-8 text-sm text-white/55" style={{ animationDelay: "400ms" }}>
+            <a href={store.contact.phoneHref} className="text-accent">{store.contact.phone}</a> · {store.contact.email}
+          </p>
+        </div>
+      )}
     </header>
   );
 }

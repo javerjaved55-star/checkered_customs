@@ -53,7 +53,7 @@ export function HowItWorks() {
         </Reveal>
         <div className="mt-10 flex flex-wrap gap-3">
           <Link href="/customize" className="btn-primary">Open the design studio</Link>
-          <a href={store.links.quote} className="btn-ghost">Get a quote</a>
+          <Link href="/quote" className="btn-ghost">Get a quote</Link>
         </div>
       </div>
     </section>
@@ -70,14 +70,14 @@ export function Industries() {
             <h2 className="font-display text-4xl uppercase md:text-6xl">Kits for your crew</h2>
             <p className="mt-3 max-w-xl text-white/65">Pick colours and sizes, upload your logo once.</p>
           </div>
-          <a href={store.links.bundles} className="btn-ghost self-start md:self-auto">All bundles →</a>
+          <Link href="/bundles" className="btn-ghost self-start md:self-auto">All bundles →</Link>
         </div>
         <Reveal className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {store.industries.map((i) => (
-            <a key={i.name} href={i.href} className="reveal group flex aspect-[4/3] flex-col justify-between rounded-3xl border border-white/10 p-5 transition hover:border-accent hover:bg-white/[0.03]">
+            <Link key={i.name} href={i.href} className="reveal group flex aspect-[4/3] flex-col justify-between rounded-3xl border border-white/10 p-5 transition hover:border-accent hover:bg-white/[0.03]">
               <span className="checker-badge" aria-hidden />
               <span className="font-display text-2xl uppercase leading-none transition group-hover:text-accent md:text-3xl">{i.name} →</span>
-            </a>
+            </Link>
           ))}
         </Reveal>
       </div>

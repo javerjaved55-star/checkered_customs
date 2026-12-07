@@ -203,3 +203,11 @@ textarea.field { border-radius: 1rem; }
   .intro { display: none; }
   .mark-bounce, .mark-shadow, .track span, .speed-lines i, .nav-race-car { animation: none; }
 }
+
+/* ---- inner pages ---- */
+.rise { animation: rise-in .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise-in { from { opacity: 0; translate: 0 24px; } }
+.pop-in { animation: pop-in .6s cubic-bezier(.2,1.8,.4,1) both; }
+@keyframes pop-in { from { scale: .2; rotate: -30deg; opacity: 0; } }
+.faq summary::-webkit-details-marker { display: none; }
+.faq[open] p { animation: rise-in .35s ease-out; }

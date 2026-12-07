@@ -187,11 +187,12 @@ async function themeExtras() {
   return { prices, swatches, bestSellers };
 }
 
-// Apparel photos are labelled "<title> - <colour> - <view>" in the product media.
-// The design studio needs these to show the front, back and sides of each colour.
+// Photos are labelled "<title> - <colour> - <view>" (or "<title> - <colour>") in the
+// product media. The site uses these to show each colour, and the studio its front/back/sides.
+const hasColor = (p) => p.options.some((o) => /colou?r/i.test(o.name));
 async function apparelViews(products) {
   const out = {};
-  const todo = products.filter((p) => p.tags.includes("cc-studio"));
+  const todo = products.filter(hasColor);
   let i = 0;
   async function worker() {
     while (i < todo.length) {
@@ -203,8 +204,8 @@ async function apparelViews(products) {
         const views = {};
         for (const m of j.media || []) {
           const parts = (m.alt || "").split(" - ");
-          if (parts.length < 3) continue;
-          const view = parts.pop().trim().toLowerCase();
+          if (parts.length < 2) continue;
+          const view = parts.length >= 3 ? parts.pop().trim().toLowerCase() : "front";
           const color = parts.pop().trim();
           const src = m.src || m.preview_image?.src;
           if (!src) continue;
@@ -219,6 +220,64 @@ async function apparelViews(products) {
   return out;
 }
 
+// Swatch colours sampled from each colour's own photo, so the dot matches the garment.
+// Takes the centre of the product, ignoring pixels that match the photo's background.
+const SAMPLE_PREF = ["flat front", "product front", "front", "model 1 front"];
+async function fetchImage(src) {
+  const u = new URL(src.startsWith("//") ? `https:${src}` : src);
+  u.searchParams.set("width", "120");
+  try {
+    const r = await fetch(u);
+    if (r.ok) return Buffer.from(await r.arrayBuffer());
+  } catch {}
+  // Same file through the store's own domain (useful where cdn.shopify.com is unreachable).
+  const file = u.pathname.split("/files/").pop();
+  const r = await fetch(`https://${domain}/cdn/shop/files/${file}?width=120`);
+  return r.ok ? Buffer.from(await r.arrayBuffer()) : null;
+}
+async function sampleHex(buf) {
+  const { default: sharp } = await import("sharp");
+  const N = 80;
+  const { data } = await sharp(buf).resize(N, N, { fit: "fill" }).flatten({ background: "#ffffff" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const px = (x, y) => { const i = (y * N + x) * 3; return [data[i], data[i + 1], data[i + 2]]; };
+  const corners = [[1, 1], [N - 2, 1], [1, N - 2], [N - 2, N - 2]].map(([x, y]) => px(x, y));
+  const bg = [0, 1, 2].map((c) => corners.reduce((a, k) => a + k[c], 0) / 4);
+  const all = [], fg = [];
+  for (let y = Math.floor(N * 0.3); y < N * 0.7; y++)
+    for (let x = Math.floor(N * 0.3); x < N * 0.7; x++) {
+      const p = px(x, y);
+      all.push(p);
+      if (Math.hypot(p[0] - bg[0], p[1] - bg[1], p[2] - bg[2]) > 30) fg.push(p);
+    }
+  const pool = fg.length > all.length * 0.08 ? fg : all;
+  const med = [0, 1, 2].map((c) => { const v = pool.map((p) => p[c]).sort((a, b) => a - b); return v[v.length >> 1]; });
+  return "#" + med.map((v) => v.toString(16).padStart(2, "0")).join("");
+}
+async function sampleSwatches(products) {
+  const jobs = [];
+  for (const p of products) {
+    const ci = p.options.findIndex((o) => /colou?r/i.test(o.name));
+    if (ci < 0) continue;
+    for (const color of p.options[ci].values) {
+      const v = p.views?.[color] ?? {};
+      const src = SAMPLE_PREF.map((k) => v[k]).find(Boolean) ?? Object.values(v)[0] ?? p.variants.find((x) => x.options[ci] === color && x.image)?.image;
+      if (src) jobs.push({ p, color, src });
+    }
+  }
+  let i = 0, done = 0;
+  async function worker() {
+    while (i < jobs.length) {
+      const j = jobs[i++];
+      try {
+        const buf = await fetchImage(j.src);
+        if (buf) { (j.p.swatchHex ??= {})[j.color] = await sampleHex(buf); done++; }
+      } catch {}
+    }
+  }
+  await Promise.all(Array.from({ length: 16 }, worker));
+  return { done, total: jobs.length };
+}
+
 const csvIdx = process.argv.indexOf("--csv");
 const result = csvIdx > -1 ? fromCsv(process.argv[csvIdx + 1]) : await fromFeed();
 if (result.source === "shopify") {
@@ -229,7 +288,9 @@ if (result.source === "shopify") {
     result.swatches = swatches;
     const views = await apparelViews(result.products);
     for (const p of result.products) if (views[p.handle]) p.views = views[p.handle];
-    console.log(`Studio photo views for ${Object.keys(views).length} apparel products`);
+    console.log(`Colour photos for ${Object.keys(views).length} products`);
+    const sw = await sampleSwatches(result.products);
+    console.log(`Swatch colours sampled from photos: ${sw.done} of ${sw.total}`);
     console.log(`Theme prices for ${Object.keys(prices).length} products, ${Object.keys(swatches).length} swatch colours`);
   } catch (e) {
     console.warn("Could not read theme prices/swatches:", e.message);

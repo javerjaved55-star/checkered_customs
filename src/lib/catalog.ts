@@ -24,10 +24,14 @@ export function kindOf(p: Product): Kind {
 }
 
 // ---- colours -------------------------------------------------------------
-// Swatches read from the theme win; otherwise use the theme's own name -> colour rules.
+// Garments: the swatch is sampled from that colour's own photo, so it matches the fabric.
+// Other products (where "Black" may mean a lid or trim): the theme's colour for the name.
 const known = catalog.swatches ?? {};
-export function colorHex(name: string) {
-  return known[name] ?? storeHex(name);
+export function colorHex(name: string, p?: Product) {
+  const sampled = p?.swatchHex?.[name];
+  if (sampled && p && kindOf(p) === "apparel") return sampled;
+  const named = known[name] ?? storeHex(name);
+  return named === "#ccc" && sampled ? sampled : named;
 }
 
 const colorIndex = (p: Product) => p.options.findIndex((o) => /colou?r/i.test(o.name));
@@ -39,13 +43,27 @@ const sellableColors = (p: Product, ci: number) => {
   return p.options[ci].values.filter((c) => has.has(c));
 };
 
+// Photos of one colour, best first: model front, then flat front, back, sides.
+const SHOW_ORDER = ["front", "model 1 front", "flat front", "product front", "model 1 back", "flat back", "product back", "back", "model 1 side", "flat direct-side", "flat side", "product left", "product right"];
+function photosOf(p: Product, color: string, ci: number): string[] {
+  const v = p.views?.[color];
+  const list: string[] = [];
+  if (v) {
+    for (const k of SHOW_ORDER) if (v[k]) list.push(v[k]);
+    for (const src of Object.values(v)) list.push(src);
+  }
+  const vi = p.variants.find((x) => x.options[ci] === color && x.image)?.image;
+  if (vi) list.push(vi);
+  return Array.from(new Set(list));
+}
+
 export function swatchesOf(p: Product): Swatch[] {
   const ci = colorIndex(p);
   if (ci < 0) return [];
   return sellableColors(p, ci).map((name) => ({
     name,
-    hex: colorHex(name),
-    image: p.variants.find((v) => v.options[ci] === name && v.image)?.image ?? null,
+    hex: colorHex(name, p),
+    image: photosOf(p, name, ci)[0] ?? null,
   }));
 }
 
@@ -82,10 +100,13 @@ export function toCard(p: Product): Card {
 
 export function toDetail(p: Product): ProductDetail {
   const sw = swatchesOf(p);
-  const variantImages = new Set(p.variants.map((v) => v.image).filter(Boolean) as string[]);
-  // Lifestyle/detail shots are the images no variant points at; keep a handful.
-  const general = p.images.map((i) => i.src).filter((s) => !variantImages.has(s)).slice(0, 6);
-  const images = general.length ? general : p.images.slice(0, 1).map((i) => i.src);
+  const ci = colorIndex(p);
+  const colorPhotos: Record<string, string[]> = {};
+  if (ci > -1) for (const s of sw) colorPhotos[s.name] = photosOf(p, s.name, ci).slice(0, 6);
+  // Lifestyle/detail shots belong to no colour; keep a handful.
+  const tied = new Set([...Object.values(colorPhotos).flat(), ...(p.variants.map((v) => v.image).filter(Boolean) as string[]), ...Object.values(p.views ?? {}).flatMap((v) => Object.values(v))]);
+  const general = p.images.map((i) => i.src).filter((s) => !tied.has(s)).slice(0, 4);
+  const images = general.length || ci > -1 ? general : p.images.slice(0, 1).map((i) => i.src);
   const { price, note } = priceOf(p);
   return {
     handle: p.handle,
@@ -98,6 +119,7 @@ export function toDetail(p: Product): ProductDetail {
     variants: p.variants,
     swatches: sw,
     images,
+    colorPhotos,
     price,
     priceNote: note,
     freeProof: /free proof/i.test(p.descriptionHtml),
@@ -151,7 +173,7 @@ export function toStudio(p: Product): StudioProduct {
     brand: p.vendor,
     type: p.type,
     areas: areasFor(p.type, p.title),
-    colors: colors.map((name) => ({ name, hex: colorHex(name), image: views[name]?.front?.src ?? null })),
+    colors: colors.map((name) => ({ name, hex: colorHex(name, p), image: views[name]?.front?.src ?? null })),
     sizes: si > -1 ? sortSizes(p.options[si].values) : ["One size"],
     views,
     variants: p.variants.map((v) => ({

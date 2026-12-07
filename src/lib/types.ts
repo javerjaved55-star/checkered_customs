@@ -26,6 +26,7 @@ export type Product = {
   available: boolean;
   fromPrice?: { from: number; note: string };
   views?: Record<string, Record<string, string>>;
+  swatchHex?: Record<string, string>;
   sample?: boolean;
 };
 
@@ -73,6 +74,7 @@ export type ProductDetail = {
   variants: Variant[];
   swatches: Swatch[];
   images: string[];
+  colorPhotos: Record<string, string[]>;
   price: number;
   priceNote: string;
   freeProof: boolean;

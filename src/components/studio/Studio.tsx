@@ -704,7 +704,7 @@ export default function Studio({ p, fees, fonts }: { p: StudioProduct; fees: Fee
           <button onClick={addToCart} disabled={!!busy} className="btn-primary mt-4 w-full justify-center text-base">Add design to cart</button>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Link href={`/products/${p.handle}`} className="btn-ghost justify-center !text-xs">Product details</Link>
-            <a href={store.links.quoteFor(p.handle)} className="btn-ghost justify-center !text-xs">Get a quote</a>
+            <Link href={store.links.quoteFor(p.handle)} className="btn-ghost justify-center !text-xs">Get a quote</Link>
           </div>
         </section>
       </div>

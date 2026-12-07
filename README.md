@@ -26,6 +26,16 @@ Commit the updated `data/catalog.json`, and Vercel redeploys automatically. The 
 - **Logo uploads:** in Vercel, go to Storage → Create → Blob, choose **public** access and connect it to this project, then redeploy. Customer artwork and a mockup of each design go there, and their links are included on the order. Until then, the studio still works and the order says the customer will email their artwork.
 - **Per-line properties (optional):** set `NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` to a Storefront API public access token (from Shopify's Headless channel). Checkout then keeps each line's Design ID, placement and artwork links as line-item properties, exactly like the store's own studio. Without the token, everything goes through a Shopify cart link, and the design details go in the order note.
 
+## Pages and forms
+
+Every page lives on this site: about, services, contract printing, wholesale, bundles (with a builder for each), quote, contact, reorder, brands and policies (`data/policies.json`, copied from the store). Old store URLs such as `/pages/inquiry` redirect to their new pages. Only checkout (payment) is handed to Shopify.
+
+Forms post to `/api/inquiry`, which delivers them through the store's own Shopify contact form. They land in the same inbox as before. If Shopify refuses a message (for example while the store is password-protected), the visitor sees the client's email and phone, with the message pre-filled in an email.
+
+## Colours
+
+`npm run sync` also reads every product's photo labels ("<title> - <colour> - <view>"), so each colour shows its own photos. It samples each garment colour's swatch from its photo (this needs `sharp`, a dev dependency). Colours without any photo in Shopify are labelled on the product page.
+
 ## Settings
 
 - `src/lib/config.ts` holds the brand copy, the store page links (studio, quote, bundles…), homepage collections and industry bundles.

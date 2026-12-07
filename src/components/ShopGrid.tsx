@@ -9,9 +9,9 @@ import Reveal from "./Reveal";
 type Sort = "featured" | "low" | "high" | "az";
 const PAGE = 24;
 
-export default function ShopGrid({ cards, brands, initialCollection = "" }: { cards: Card[]; brands: string[]; initialCollection?: string }) {
+export default function ShopGrid({ cards, brands, initialCollection = "", initialBrand = "" }: { cards: Card[]; brands: string[]; initialCollection?: string; initialBrand?: string }) {
   const [col, setCol] = useState(initialCollection);
-  const [brand, setBrand] = useState("");
+  const [brand, setBrand] = useState(initialBrand);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("featured");
   const [shown, setShown] = useState(PAGE);

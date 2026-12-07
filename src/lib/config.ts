@@ -1,6 +1,5 @@
 // Brand copy and links. Product data comes from data/catalog.json (npm run sync).
 const domain = process.env.NEXT_PUBLIC_SHOPIFY_DOMAIN || "p0j2ik-6k.myshopify.com";
-const page = (path: string) => `https://${domain}${path}`;
 
 export const store = {
   name: "Checkered Customs",
@@ -15,18 +14,30 @@ export const store = {
     "Bulk pricing on promo products",
     "Made in Saint Charles, MO",
   ],
+  // Every page lives on this site. Only checkout (payment) is handled by Shopify.
   links: {
-    studio: page("/pages/design-studio"),
-    studioFor: (handle: string) => page(`/pages/design-studio?product=${handle}`),
-    quote: page("/pages/inquiry"),
-    quoteFor: (handle: string) => page(`/pages/inquiry?product=${handle}`),
-    quickOrderFor: (handle: string) => page(`/pages/quick-order?product=${handle}`),
-    bundles: page("/pages/bundles"),
-    contractPrinting: page("/pages/contract-printing"),
-    wholesale: page("/pages/wholesale"),
-    reorder: page("/pages/reorder"),
-    about: page("/pages/about"),
-    contact: page("/pages/contact"),
+    studio: "/customize",
+    studioFor: (handle: string) => `/customize/${handle}`,
+    quote: "/quote",
+    quoteFor: (handle: string) => `/quote?product=${handle}`,
+    quickOrderFor: (handle: string) => `/customize/${handle}`,
+    bundles: "/bundles",
+    contractPrinting: "/contract-printing",
+    wholesale: "/wholesale",
+    reorder: "/reorder",
+    about: "/about",
+    contact: "/contact",
+    services: "/services",
+    brands: "/brands",
+  },
+  contact: {
+    phone: "314-740-3648",
+    phoneHref: "tel:3147403648",
+    email: "orders@checkeredcustoms.com",
+    address: ["946 Hemsath Road STE A", "Saint Charles, MO 63303"],
+    mapHref: "https://maps.google.com/?q=946+Hemsath+Road+STE+A+Saint+Charles+MO+63303",
+    instagram: "@checkeredcustoms",
+    instagramHref: "https://www.instagram.com/checkeredcustoms/",
   },
   // Homepage collections, matched on Shopify product tags.
   collections: [
@@ -39,11 +50,11 @@ export const store = {
     { key: "promo", name: "Promo Products" },
   ],
   industries: [
-    { name: "Racewear", path: "/pages/bundle-racewear" },
-    { name: "Construction", path: "/pages/bundle-construction" },
-    { name: "Restaurants", path: "/pages/bundle-restaurant" },
-    { name: "Team sports", path: "/pages/bundle-team-sports" },
-    { name: "Corporate events", path: "/pages/bundle-corporate-events" },
-  ].map((i) => ({ ...i, href: page(i.path) })),
+    { name: "Racewear", path: "/bundles/racewear" },
+    { name: "Construction", path: "/bundles/construction" },
+    { name: "Restaurants", path: "/bundles/restaurant" },
+    { name: "Team sports", path: "/bundles/team-sports" },
+    { name: "Corporate events", path: "/bundles/corporate-events" },
+  ].map((i) => ({ ...i, href: i.path })),
   freeShippingThreshold: null as number | null,
 };
